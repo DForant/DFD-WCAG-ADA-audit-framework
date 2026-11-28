@@ -1,13 +1,8 @@
 :root {
-  --primitive-color-white: #ffffff;
-  --primitive-color-black: #000000;
-  --primitive-color-gray-50: #f9fafb;
-  --primitive-color-gray-900: #111827;
-  --primitive-font-inter: 'Inter', sans-serif;
-  --interim-color-bg: var(--primitive-color-gray-50);
-  --interim-color-text: var(--primitive-color-gray-900);
-  --interim-font-sans: var(--primitive-font-inter);
-  --semantic-color-background: var(--interim-color-bg);
-  --semantic-color-text: var(--interim-color-text);
-  --semantic-typography-font-family: var(--interim-font-sans);
+  --bg-app: #f9fafb;
+  --bg-card: #ffffff;
+  --color-text: #111827;
+  --color-muted: #1f2937;
+  --color-primary: #2563eb;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }

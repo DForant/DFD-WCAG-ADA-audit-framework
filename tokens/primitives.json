@@ -1,13 +1,19 @@
 {
   "color": {
-    "neutral": {
-      "50": { "value": "#f9fafb" },
-      "900": { "value": "#111827" }
+    "white": "#ffffff",
+    "gray": {
+      "50": "#f9fafb",
+      "100": "#f3f4f6",
+      "800": "#1f2937",
+      "900": "#111827"
+    },
+    "blue": {
+      "600": "#2563eb"
     }
   },
-  "typography": {
-    "font": {
-      "sans": { "value": "'Inter', sans-serif" }
+  "font": {
+    "family": {
+      "sans": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
     }
   }
 }

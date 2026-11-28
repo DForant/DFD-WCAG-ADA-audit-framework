@@ -3,9 +3,9 @@ import ReactDOM from 'react-dom/client';
 import './styles/tokens.css';
 
 const App = () => (
-  <div style={{ fontFamily: 'var(--semantic-typography-font-family)', background: 'var(--semantic-color-background)', color: 'var(--semantic-color-text)', minHeight: '100vh', padding: '2rem' }}>
-    <h1>DFD WCAG ADA Audit Framework</h1>
-    <p>Client application initialized successfully with design tokens and Inter font.</p>
+  <div style={{ fontFamily: 'var(--font-primary)', background: 'var(--bg-app)', color: 'var(--color-text)', minHeight: '100vh', padding: '2rem' }}>
+    <h1>WCAG ADA Audit Dashboard</h1>
+    <p>Client initialized with 3-tier design tokens and Inter font family.</p>
   </div>
 );
 

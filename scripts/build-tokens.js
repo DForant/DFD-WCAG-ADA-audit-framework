@@ -3,69 +3,76 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..');
+const tokensDir = path.resolve(__dirname, '../tokens');
+const outDir = path.resolve(__dirname, '../client/src/styles');
+const outFile = path.resolve(outDir, 'tokens.css');
 
-function resolveTokens() {
-  const primitivesPath = path.resolve(rootDir, 'data/tokens/primitives.json');
-  const interimsPath = path.resolve(rootDir, 'data/tokens/interims.json');
-  const semanticsPath = path.resolve(rootDir, 'data/tokens/semantics.json');
+function loadJson(filename) {
+  const filePath = path.resolve(tokensDir, filename);
+  if (fs.existsSync(filePath)) {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  }
+  return {};
+}
 
-  const readJson = (p) => {
-    if (fs.existsSync(p)) {
-      return JSON.parse(fs.readFileSync(p, 'utf8'));
+function flattenTokens(obj, prefix = '') {
+  let flattened = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const newKey = prefix ? `${prefix}-${key}` : key;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      Object.assign(flattened, flattenTokens(value, newKey));
+    } else {
+      flattened[newKey] = value;
     }
-    return {};
-  };
+  }
+  return flattened;
+}
 
-  const primitives = readJson(primitivesPath);
-  const interims = readJson(interimsPath);
-  const semantics = readJson(semanticsPath);
+function buildTokens() {
+  const primitives = loadJson('primitives.json');
+  const interims = loadJson('interims.json');
+  const semantics = loadJson('semantics.json');
 
-  const flatTokens = {};
+  const flatPrimitives = flattenTokens(primitives);
+  const flatInterims = flattenTokens(interims);
+  const flatSemantics = flattenTokens(semantics);
 
-  const flatten = (obj, prefix = '') => {
-    for (const key of Object.keys(obj)) {
-      const val = obj[key];
-      const name = prefix ? `${prefix}-${key}` : key;
-      if (val !== null && typeof val === 'object' && !Array.isArray(val)) {
-        flatten(val, name);
-      } else {
-        flatTokens[name] = val;
+  function resolveValue(val) {
+    if (typeof val !== 'string') return val;
+    return val.replace(/\{([^}]+)\}/g, (match, pathStr) => {
+      const parts = pathStr.split('.');
+      let curr = { ...primitives, ...interims, ...semantics };
+      for (const p of parts) {
+        if (curr && typeof curr === 'object' && p in curr) {
+          curr = curr[p];
+        } else {
+          return match;
+        }
       }
-    }
-  };
+      if (typeof curr === 'string' && curr.includes('{')) {
+        return resolveValue(curr);
+      }
+      return curr;
+    });
+  }
 
-  flatten(primitives, 'primitive');
-  flatten(interims, 'interim');
-  flatten(semantics, 'semantic');
-
-  // Add default Inter font semantic token if missing
-  if (!flatTokens['semantic-typography-font-family']) {
-    flatTokens['semantic-typography-font-family'] = 'Inter, sans-serif';
+  const resolvedSemantics = {};
+  for (const [k, v] of Object.entries(flatSemantics)) {
+    resolvedSemantics[k] = resolveValue(v);
   }
 
   let css = ':root {\n';
-  for (const [key, val] of Object.entries(flatTokens)) {
-    let resolvedVal = String(val);
-    // Resolve any {primitive.xxx} or {interim.yyy} references
-    resolvedVal = resolvedVal.replace(/\{([\w-]+)\}/g, (match, refKey) => {
-      if (flatTokens[refKey] !== undefined) {
-        return `var(--${refKey})`;
-      }
-      return match;
-    });
-    css += `  --${key}: ${resolvedVal};\n`;
+  for (const [k, v] of Object.entries(resolvedSemantics)) {
+    const cssVarName = `--${k.replace(/\./g, '-')}`;
+    css += `  ${cssVarName}: ${v};\n`;
   }
   css += '}\n';
 
-  const outDir = path.resolve(rootDir, 'client/src/styles');
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
   }
-
-  const outPath = path.resolve(outDir, 'tokens.css');
-  fs.writeFileSync(outPath, css, 'utf8');
-  console.log(`[tokens] Successfully built tokens.css at ${outPath}`);
+  fs.writeFileSync(outFile, css, 'utf8');
+  console.log('[build-tokens] Successfully generated client/src/styles/tokens.css');
 }
 
-resolveTokens();
+buildTokens();
