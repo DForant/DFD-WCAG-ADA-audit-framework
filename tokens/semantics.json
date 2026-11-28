@@ -1,0 +1,10 @@
+{
+  "theme": {
+    "text": {
+      "default": { "value": "{color.text.primary}" }
+    },
+    "bg": {
+      "default": { "value": "{color.background.canvas}" }
+    }
+  }
+}

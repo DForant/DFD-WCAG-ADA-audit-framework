@@ -1,0 +1,10 @@
+{
+  "color": {
+    "text": {
+      "primary": { "value": "{color.neutral.900}" }
+    },
+    "background": {
+      "canvas": { "value": "{color.neutral.50}" }
+    }
+  }
+}

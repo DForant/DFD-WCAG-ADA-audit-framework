@@ -1,0 +1,13 @@
+{
+  "color": {
+    "neutral": {
+      "50": { "value": "#f9fafb" },
+      "900": { "value": "#111827" }
+    }
+  },
+  "typography": {
+    "font": {
+      "sans": { "value": "'Inter', sans-serif" }
+    }
+  }
+}
