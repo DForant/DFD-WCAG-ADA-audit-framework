@@ -2,7 +2,7 @@
   "name": "dfd-wcag-ada-audit-framework",
   "description": "A framework for auditing web content for WCAG and ADA compliance",
   "author": "Dean Forant",
-  "version": "1.0.0",
+  "version": "0.1.0-alpha-1",
   "type": "module",
   "scripts": {
     "lint": "eslint .",
