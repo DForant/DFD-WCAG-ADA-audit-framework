@@ -57,9 +57,10 @@ function writeFilesToDisk(fileList) {
 function runVerificationSuite() {
   try {
 
-    if (Object.keys(changes).includes('package.json') || updatedFiles.includes('package.json')) {
-       console.log('package.json updated — running npm install...');
-       execSync('npm install', { stdio: 'inherit' });
+    const pkgChanged = execSync('git status --porcelain package.json').toString().trim();
+    if (pkgChanged) {
+      console.log('package.json updated — running npm install...');
+      execSync('npm install', { stdio: 'inherit' });
     }
 
     const output = execSync('npm test', { encoding: 'utf8', stdio: 'pipe' });
