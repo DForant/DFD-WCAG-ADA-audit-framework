@@ -4,54 +4,67 @@ import jwt from 'jsonwebtoken';
 
 const router = express.Router();
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || bcrypt.hashSync('admin123', 10);
-const JWT_SECRET = process.env.JWT_SECRET || 'default_dev_jwt_secret_key_12345';
-
 router.post('/login', async (req, res) => {
-  const { username, password } = req.body || {};
-  if (!username || !password) {
-    return res.status(400).json({ error: 'Username and password are required' });
+  try {
+    const { username, password } = req.body || {};
+    const adminUsername = process.env.ADMIN_USERNAME || 'admin';
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || '';
+    const jwtSecret = process.env.JWT_SECRET || 'fallback_secret';
+
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Username and password are required' });
+    }
+
+    if (username !== adminUsername) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    let passwordMatch = false;
+    if (adminPasswordHash) {
+      passwordMatch = await bcrypt.compare(password, adminPasswordHash);
+    } else {
+      passwordMatch = (password === 'admin123');
+    }
+
+    if (!passwordMatch) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    const token = jwt.sign({ username: adminUsername }, jwtSecret, { expiresIn: '8h' });
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'strict',
+      maxAge: 8 * 60 * 60 * 1000
+    });
+
+    return res.json({ success: true, user: { username: adminUsername } });
+  } catch (err) {
+    console.error('[auth] Login error:', err);
+    return res.status(500).json({ error: 'Internal server error during login' });
   }
-
-  if (username !== ADMIN_USERNAME) {
-    return res.status(401).json({ error: 'Invalid username or password' });
-  }
-
-  const match = await bcrypt.compare(password, ADMIN_PASSWORD_HASH);
-  if (!match) {
-    return res.status(401).json({ error: 'Invalid username or password' });
-  }
-
-  const token = jwt.sign({ username: ADMIN_USERNAME }, JWT_SECRET, { expiresIn: '8h' });
-
-  const isProduction = process.env.NODE_ENV === 'production';
-  res.cookie('token', token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: 'strict',
-    maxAge: 8 * 60 * 60 * 1000
-  });
-
-  return res.json({ success: true, user: { username: ADMIN_USERNAME } });
 });
 
 router.post('/logout', (req, res) => {
   res.clearCookie('token', {
     httpOnly: true,
-    sameSite: 'strict'
+    sameSite: 'strict',
+    secure: process.env.NODE_ENV === 'production'
   });
-  return res.json({ success: true });
+  return res.json({ success: true, message: 'Logged out successfully' });
 });
 
 router.get('/me', (req, res) => {
-  const token = req.cookies && req.cookies.token;
+  const token = req.cookies?.token;
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const jwtSecret = process.env.JWT_SECRET || 'fallback_secret';
+    const decoded = jwt.verify(token, jwtSecret);
     return res.json({ user: { username: decoded.username } });
   } catch (err) {
     return res.status(401).json({ error: 'Unauthorized' });

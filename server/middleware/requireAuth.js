@@ -1,18 +1,19 @@
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'default_dev_jwt_secret_key_12345';
-
 export function requireAuth(req, res, next) {
-  const token = req.cookies && req.cookies.token;
+  const token = req.cookies?.token;
   if (!token) {
     return res.status(401).json({ error: 'Unauthorized: No session token provided' });
   }
 
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const secret = process.env.JWT_SECRET || 'fallback_secret';
+    const decoded = jwt.verify(token, secret);
     req.user = decoded;
     next();
   } catch (err) {
     return res.status(401).json({ error: 'Unauthorized: Invalid or expired session token' });
   }
 }
+
+export default { requireAuth };

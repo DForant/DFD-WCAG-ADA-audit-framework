@@ -7,7 +7,7 @@ export default function ProtectedRoute({ children }) {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: 'var(--color-bg, #0f172a)', color: 'var(--color-text, #f8fafc)' }}>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: 'var(--bg-color, #0f172a)', color: 'var(--text-color, #f8fafc)' }}>
         <p>Loading session...</p>
       </div>
     );

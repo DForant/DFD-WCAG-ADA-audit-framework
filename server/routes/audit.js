@@ -8,21 +8,23 @@ const router = express.Router();
 
 router.post('/scan', requireAuth, async (req, res) => {
   const { targets } = req.body || {};
-  
+
   if (!targets || !Array.isArray(targets) || targets.length === 0) {
-    return res.status(400).json({ error: 'Invalid or missing targets array in request body.' });
+    return res.status(400).json({ error: 'Invalid request: "targets" array is required and must not be empty.' });
   }
 
   const results = [];
+
   for (const target of targets) {
     try {
-      const rawResults = await runScan(target);
-      const normalized = normalizeAxeResults(rawResults);
-      writeReportToFile(normalized);
+      const raw = await runScan(target);
+      const normalized = normalizeAxeResults(raw);
+      const reportPath = writeReportToFile(normalized);
       results.push({
         target,
         status: 'success',
-        ...normalized
+        ...normalized,
+        reportPath
       });
     } catch (err) {
       results.push({
@@ -33,7 +35,10 @@ router.post('/scan', requireAuth, async (req, res) => {
     }
   }
 
-  return res.json({ timestamp: new Date().toISOString(), results });
+  return res.json({
+    timestamp: new Date().toISOString(),
+    results
+  });
 });
 
 export default router;

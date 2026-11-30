@@ -8,14 +8,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     fetch('/api/auth/me')
-      .then(res => {
+      .then(async (res) => {
         if (res.ok) {
-          return res.json();
+          const data = await res.json();
+          setUser(data.user);
+        } else {
+          setUser(null);
         }
-        throw new Error('Not authenticated');
-      })
-      .then(data => {
-        setUser(data.user);
       })
       .catch(() => {
         setUser(null);
