@@ -9,18 +9,23 @@ const outFile = path.resolve(outDir, 'tokens.css');
 
 function loadJson(filename) {
   const filePath = path.resolve(tokensDir, filename);
-  if (fs.existsSync(filePath)) {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (!fs.existsSync(filePath)) {
+    console.warn(`[build-tokens] Warning: ${filename} not found in ${tokensDir}`);
+    return {};
   }
-  return {};
+  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
 function flattenTokens(obj, prefix = '') {
-  let flattened = {};
+  const flattened = {};
   for (const [key, value] of Object.entries(obj)) {
-    const newKey = prefix ? `${prefix}-${key}` : key;
+    const newKey = prefix ? `${prefix}.${key}` : key;
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      Object.assign(flattened, flattenTokens(value, newKey));
+      if ('value' in value || '$value' in value) {
+        flattened[newKey] = value.value ?? value.$value;
+      } else {
+        Object.assign(flattened, flattenTokens(value, newKey));
+      }
     } else {
       flattened[newKey] = value;
     }
@@ -28,45 +33,46 @@ function flattenTokens(obj, prefix = '') {
   return flattened;
 }
 
+const toCssVar = (dotKey) => `--${dotKey.replace(/\./g, '-')}`;
+
 function buildTokens() {
-  const primitives = loadJson('primitives.json');
-  const interims = loadJson('interims.json');
-  const semantics = loadJson('semantics.json');
+  const flatPrimitives = flattenTokens(loadJson('primitives.json'));
+  const flatInterims = flattenTokens(loadJson('interims.json'));
+  const flatSemantics = flattenTokens(loadJson('semantics.json'));
 
-  const flatPrimitives = flattenTokens(primitives);
-  const flatInterims = flattenTokens(interims);
-  const flatSemantics = flattenTokens(semantics);
+  const allTokens = { ...flatPrimitives, ...flatInterims, ...flatSemantics };
 
-  function resolveValue(val) {
+  function resolveToVar(val, sourceKey) {
     if (typeof val !== 'string') return val;
-    return val.replace(/\{([^}]+)\}/g, (match, pathStr) => {
-      const parts = pathStr.split('.');
-      let curr = { ...primitives, ...interims, ...semantics };
-      for (const p of parts) {
-        if (curr && typeof curr === 'object' && p in curr) {
-          curr = curr[p];
-        } else {
-          return match;
-        }
+    return val.replace(/\{([^}]+)\}/g, (_, refPath) => {
+      if (!(refPath in allTokens)) {
+        throw new Error(
+          `[build-tokens] Unresolved token alias "{${refPath}}" referenced by "${sourceKey}"`
+        );
       }
-      if (typeof curr === 'string' && curr.includes('{')) {
-        return resolveValue(curr);
-      }
-      return curr;
+      return `var(${toCssVar(refPath)})`;
     });
   }
 
-  const resolvedSemantics = {};
-  for (const [k, v] of Object.entries(flatSemantics)) {
-    resolvedSemantics[k] = resolveValue(v);
-  }
+  const formatTier = (label, tokens) => {
+    const entries = Object.entries(tokens);
+    if (!entries.length) return '';
+    const lines = entries.map(
+      ([k, v]) => `  ${toCssVar(k)}: ${resolveToVar(v, k)};`
+    );
+    return `  /* ${label} */\n${lines.join('\n')}\n`;
+  };
 
-  let css = ':root {\n';
-  for (const [k, v] of Object.entries(resolvedSemantics)) {
-    const cssVarName = `--${k.replace(/\./g, '-')}`;
-    css += `  ${cssVarName}: ${v};\n`;
-  }
-  css += '}\n';
+  const css = [
+    ':root {',
+    formatTier('Primitives', flatPrimitives),
+    formatTier('Interims', flatInterims),
+    formatTier('Semantics', flatSemantics),
+    '}',
+    '',
+  ]
+    .filter((block) => block !== '')
+    .join('\n');
 
   if (!fs.existsSync(outDir)) {
     fs.mkdirSync(outDir, { recursive: true });
