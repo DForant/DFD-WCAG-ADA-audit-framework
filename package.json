@@ -6,8 +6,10 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
+    "start": "node --env-file=.env server/index.js",
+    "dev:server": "node --watch --env-file=.env server/index.js",
+    "dev:client": "npm --prefix client run dev",
     "test": "node --test",
-    "verify": "npm run lint && npm run test",
     "build-tokens": "node scripts/build-tokens.js",
     "audit": "node -e \"import('./scanner.js').then(async s => { const n = await import('./normalizer.js'); const r = await import('./reporter.js'); const raw = await s.runScan(); const norm = n.normalizeAxeResults(raw); r.writeReportToFile(norm); });\""
   },

@@ -6,6 +6,7 @@ import path from 'path';
 import { runScan } from '../scanner.js';
 import { normalizeAxeResults } from '../normalizer.js';
 import { writeReportToFile } from '../reporter.js';
+import { fileURLToPath } from 'url';
 
 const app = express();
 
@@ -13,7 +14,8 @@ app.use(express.json());
 app.use(cookieParser());
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-const ADMIN_PASSWORD_HASH = process.env.ADMIN_PASSWORD_HASH || '';
+const ADMIN_PASSWORD_HASH = process.
+env.ADMIN_PASSWORD_HASH || '';
 const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey';
 
 function authenticateToken(req, res, next) {
@@ -55,12 +57,12 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
 
-  const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: '2h' });
+const token = jwt.sign({ username }, JWT_SECRET, { expiresIn: '8h' });
   res.cookie('token', token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',
-    maxAge: 7200000
+    maxAge: 8 * 60 * 60 * 1000 // 28800000 ms (8 hours)
   });
 
   return res.json({ success: true, message: 'Logged in successfully' });
@@ -112,3 +114,11 @@ app.post('/api/audit/scan', authenticateToken, async (req, res) => {
 });
 
 export default app;
+
+const isDirectRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isDirectRun) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Express API listening on http://localhost:${PORT}`);
+  });
+}
