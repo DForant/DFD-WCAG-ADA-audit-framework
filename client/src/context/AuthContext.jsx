@@ -32,7 +32,7 @@ export function AuthProvider({ children }) {
     });
     if (res.ok) {
       const data = await res.json();
-      setUser(data.user);
+      setUser(data.user || { username });
       return { success: true };
     } else {
       const errData = await res.json().catch(() => ({}));
