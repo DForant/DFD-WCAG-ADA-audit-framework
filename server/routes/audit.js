@@ -1,57 +1,42 @@
 import express from 'express';
-import path from 'path';
-import { pathToFileURL } from 'url';
 import { runScan } from '../../scanner.js';
-import { normalizeResults } from '../../normalizer.js';
+import { normalizeAxeResults } from '../../normalizer.js';
+import { writeReportToFile } from '../../reporter.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = express.Router();
 
-router.post('/scan', async (req, res) => {
+router.post('/scan', requireAuth, async (req, res) => {
   const { targets } = req.body || {};
 
   if (!targets || !Array.isArray(targets) || targets.length === 0) {
-    return res.status(400).json({
-      error: 'Invalid request: targets field is required and must be a non-empty array.'
-    });
+    return res.status(400).json({ error: 'Invalid request: "targets" array is required and must not be empty.' });
   }
 
-  const timestamp = new Date().toISOString();
   const results = [];
 
-  for (const targetInput of targets) {
-    let resolvedTarget = targetInput;
-    if (!resolvedTarget.startsWith('http://') && !resolvedTarget.startsWith('https://') && !resolvedTarget.startsWith('file://')) {
-      const absolutePath = path.resolve(process.cwd(), resolvedTarget);
-      resolvedTarget = pathToFileURL(absolutePath).href;
-    } else if (!resolvedTarget.startsWith('file://') && path.isAbsolute(resolvedTarget)) {
-      resolvedTarget = pathToFileURL(resolvedTarget).href;
-    }
-
+  for (const target of targets) {
     try {
-      const rawScan = await runScan(targetInput);
-      const normalized = normalizeResults(rawScan);
+      const raw = await runScan(target);
+      const normalized = normalizeAxeResults(raw);
+      const reportPath = writeReportToFile(normalized);
       results.push({
-        target: normalized.scanTarget,
+        target,
         status: 'success',
-        summary: {
-          critical: normalized.summary.critical,
-          serious: normalized.summary.serious,
-          moderate: normalized.summary.moderate,
-          minor: normalized.summary.minor
-        },
-        violations: normalized.violations
+        ...normalized,
+        reportPath
       });
     } catch (err) {
       results.push({
-        target: resolvedTarget,
+        target,
         status: 'error',
-        error: err.message || 'Failed to scan target'
+        error: err.message
       });
     }
   }
 
-  return res.status(200).json({
-    timestamp,
+  return res.json({
+    timestamp: new Date().toISOString(),
     results
   });
 });

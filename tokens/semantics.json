@@ -1,0 +1,14 @@
+{
+  "bg": {
+    "app": "{surface.base}",
+    "card": "{surface.card}"
+  },
+  "color": {
+    "text": "{text.primary}",
+    "muted": "{text.muted}",
+    "primary": "{action.primary}"
+  },
+  "font": {
+    "primary": "{font.family.sans}"
+  }
+}

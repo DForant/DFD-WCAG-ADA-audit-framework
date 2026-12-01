@@ -6,17 +6,23 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
+    "start": "node --env-file=.env server/index.js",
+    "dev:server": "node --watch --env-file=.env server/index.js",
+    "dev:client": "npm --prefix client run dev",
     "test": "node --test",
-    "verify": "npm run lint && npm run test",
+    "build-tokens": "node scripts/build-tokens.js",
     "audit": "node -e \"import('./scanner.js').then(async s => { const n = await import('./normalizer.js'); const r = await import('./reporter.js'); const raw = await s.runScan(); const norm = n.normalizeAxeResults(raw); r.writeReportToFile(norm); });\""
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",
     "@google/genai": "^2.24.0",
+    "bcrypt": "^5.1.1",
     "eslint": "^9.0.0",
     "playwright": "^1.49.0"
   },
   "dependencies": {
-    "express": "^5.3.0"
+    "cookie-parser": "^1.4.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.2"
   }
 }
