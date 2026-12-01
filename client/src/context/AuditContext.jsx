@@ -1,77 +1,71 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-
-const STORAGE_KEY = 'dfd_wcag_audit_state_v1';
-
-const initialState = {
-  activeStep: 0,
-  targets: ['tests/unit/index.html'],
-  automatedResults: null,
-  hybridChecklist: {},
-  manualChecklist: {}
-};
-
-function auditReducer(state, action) {
-  switch (action.type) {
-    case 'SET_ACTIVE_STEP':
-      return { ...state, activeStep: action.payload };
-    case 'SET_TARGETS':
-      return { ...state, targets: action.payload };
-    case 'SET_AUTOMATED_RESULTS':
-      return { ...state, automatedResults: action.payload };
-    case 'SET_HYBRID_CHECKLIST':
-      return { ...state, hybridChecklist: action.payload };
-    case 'SET_MANUAL_CHECKLIST':
-      return { ...state, manualChecklist: action.payload };
-    case 'RESET_AUDIT':
-      return initialState;
-    case 'HYDRATE_STATE':
-      return { ...state, ...action.payload };
-    default:
-      return state;
-  }
-}
+import React, { createContext, useContext, useState } from 'react';
 
 const AuditContext = createContext(null);
 
 export function AuditProvider({ children }) {
-  const [state, dispatch] = useReducer(auditReducer, initialState, (init) => {
+  const [targets, setTargets] = useState(['tests/unit/index.html']);
+  const [activeStep, setActiveStep] = useState(1);
+  const [scanStatus, setScanStatus] = useState('idle'); // 'idle' | 'loading' | 'complete' | 'error'
+  const [auditResults, setAuditResults] = useState(null);
+  const [scanError, setScanError] = useState(null);
+
+  const addTarget = (newTarget) => {
+    if (scanStatus === 'loading') return;
+    setTargets((prev) => [...prev, newTarget]);
+  };
+
+  const removeTarget = (index) => {
+    if (scanStatus === 'loading') return;
+    setTargets((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const startScan = async () => {
+    if (targets.length === 0 || scanStatus === 'loading') return;
+    setScanStatus('loading');
+    setScanError(null);
+
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return { ...init, ...parsed };
+      const res = await fetch('/api/audit/scan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ targets })
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `Server responded with status ${res.status}`);
       }
-    } catch (err) {
-      console.warn('[AuditContext] Failed to load state from localStorage:', err);
-    }
-    return init;
-  });
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const data = await res.json();
+      setAuditResults(data);
+      setScanStatus('complete');
+      setActiveStep(2);
     } catch (err) {
-      console.warn('[AuditContext] Failed to save state to localStorage:', err);
-    }
-  }, [state]);
-
-  const resetAudit = () => {
-    const confirmed = window.confirm('Are you sure you want to reset the audit state? This will clear all progress.');
-    if (confirmed) {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (err) {}
-      dispatch({ type: 'RESET_AUDIT' });
+      setScanError(err.message);
+      setScanStatus('error');
     }
   };
 
-  const value = {
-    state,
-    dispatch,
-    resetAudit
-  };
-
-  return <AuditContext.Provider value={value}>{children}</AuditContext.Provider>;
+  return (
+    <AuditContext.Provider
+      value={{
+        targets,
+        addTarget,
+        removeTarget,
+        activeStep,
+        setActiveStep,
+        scanStatus,
+        auditResults,
+        scanError,
+        startScan
+      }}
+    >
+      {children}
+    </AuditContext.Provider>
+  );
 }
 
 export function useAudit() {
@@ -81,5 +75,3 @@ export function useAudit() {
   }
   return context;
 }
-
-export default AuditContext;
