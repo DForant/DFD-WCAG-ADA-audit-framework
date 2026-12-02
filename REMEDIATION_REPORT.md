@@ -1,7 +1,7 @@
 # WCAG / ADA Remediation Report
 
-**Target URL:** file:///home/runner/work/DFD-WCAG-ADA-audit-framework/DFD-WCAG-ADA-audit-framework/tests/unit/index.html  
-**Audit Timestamp:** 2026-12-01T05:59:19.065Z  
+**Target URL:** file:///C:/Local/DeanForantDesigns/DFD-WCAG-ADA-audit-framework/tests/unit/index.html  
+**Audit Timestamp:** 2026-12-02T04:50:39.450Z  
 **Test Method:** automated  
 
 ## 1. Executive Scorecard & Legal Risk Summary
