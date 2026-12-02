@@ -1,6 +1,8 @@
 import React from 'react';
 import { PillStepper } from '../components/PillStepper';
 import { useAudit } from '../context/AuditContext';
+import TargetSetupStep from '../steps/TargetSetupStep';
+import AutomatedResultsStep from '../steps/AutomatedResultsStep';
 
 export function AuditLayout() {
   const { state } = useAudit();
@@ -8,24 +10,9 @@ export function AuditLayout() {
   const renderStepContent = () => {
     switch (state.activeStep) {
       case 0:
-        return (
-          <div>
-            <h2>Target Setup</h2>
-            <p>Configure and review audit targets (URLs or local files).</p>
-            <ul>
-              {state.targets.map((t, idx) => (
-                <li key={idx}><code>{t}</code></li>
-              ))}
-            </ul>
-          </div>
-        );
+        return <TargetSetupStep />;
       case 1:
-        return (
-          <div>
-            <h2>Automated Audit</h2>
-            <p>Run automated axe-core accessibility scans across targets.</p>
-          </div>
-        );
+        return <AutomatedResultsStep />;
       case 2:
         return (
           <div>
@@ -53,7 +40,7 @@ export function AuditLayout() {
   };
 
   return (
-    <div className="audit-layout" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg-color, #ffffff)' }}>
+    <div className="audit-layout" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: 'var(--bg-app, #ffffff)', fontFamily: 'var(--font-primary, sans-serif)' }}>
       <header>
         <PillStepper />
       </header>
