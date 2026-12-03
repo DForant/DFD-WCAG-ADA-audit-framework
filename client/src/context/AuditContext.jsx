@@ -1,77 +1,135 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-
-const STORAGE_KEY = 'dfd_wcag_audit_state_v1';
-
-const initialState = {
-  activeStep: 0,
-  targets: ['tests/unit/index.html'],
-  automatedResults: null,
-  hybridChecklist: {},
-  manualChecklist: {}
-};
-
-function auditReducer(state, action) {
-  switch (action.type) {
-    case 'SET_ACTIVE_STEP':
-      return { ...state, activeStep: action.payload };
-    case 'SET_TARGETS':
-      return { ...state, targets: action.payload };
-    case 'SET_AUTOMATED_RESULTS':
-      return { ...state, automatedResults: action.payload };
-    case 'SET_HYBRID_CHECKLIST':
-      return { ...state, hybridChecklist: action.payload };
-    case 'SET_MANUAL_CHECKLIST':
-      return { ...state, manualChecklist: action.payload };
-    case 'RESET_AUDIT':
-      return initialState;
-    case 'HYDRATE_STATE':
-      return { ...state, ...action.payload };
-    default:
-      return state;
-  }
-}
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const AuditContext = createContext(null);
+const STORAGE_KEY = 'dfd_wcag_audit_state';
+
+const DEFAULT_STATE = {
+  targets: ['tests/unit/index.html'],
+  activeStep: 0,
+  scanStatus: 'idle', // 'idle' | 'loading' | 'complete' | 'error'
+  auditResults: null,
+  scanError: null
+};
+
+function loadInitialState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      return { ...DEFAULT_STATE, ...JSON.parse(saved), scanStatus: JSON.parse(saved).scanStatus === 'loading' ? 'idle' : JSON.parse(saved).scanStatus };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_STATE;
+}
 
 export function AuditProvider({ children }) {
-  const [state, dispatch] = useReducer(auditReducer, initialState, (init) => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return { ...init, ...parsed };
-      }
-    } catch (err) {
-      console.warn('[AuditContext] Failed to load state from localStorage:', err);
-    }
-    return init;
-  });
+  const [state, setState] = useState(loadInitialState);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (err) {
-      console.warn('[AuditContext] Failed to save state to localStorage:', err);
+    } catch {
+      // ignore storage errors
     }
   }, [state]);
 
+  const setActiveStep = (step) => {
+    setState((prev) => ({ ...prev, activeStep: step }));
+  };
+
+  const addTarget = (newTarget) => {
+    setState((prev) => {
+      if (prev.scanStatus === 'loading') return prev;
+      return { ...prev, targets: [...prev.targets, newTarget] };
+    });
+  };
+
+  const removeTarget = (index) => {
+    setState((prev) => {
+      if (prev.scanStatus === 'loading') return prev;
+      return { ...prev, targets: prev.targets.filter((_, i) => i !== index) };
+    });
+  };
+
   const resetAudit = () => {
-    const confirmed = window.confirm('Are you sure you want to reset the audit state? This will clear all progress.');
-    if (confirmed) {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (err) {}
-      dispatch({ type: 'RESET_AUDIT' });
+    localStorage.removeItem(STORAGE_KEY);
+    setState(DEFAULT_STATE);
+  };
+
+  const dispatch = (action) => {
+    switch (action.type) {
+      case 'SET_ACTIVE_STEP':
+        setActiveStep(action.payload);
+        break;
+      case 'RESET_AUDIT':
+        resetAudit();
+        break;
+      default:
+        break;
     }
   };
 
-  const value = {
-    state,
-    dispatch,
-    resetAudit
+  const startScan = async () => {
+    if (state.targets.length === 0 || state.scanStatus === 'loading') return;
+
+    setState((prev) => ({
+      ...prev,
+      scanStatus: 'loading',
+      scanError: null,
+      activeStep: 1
+    }));
+
+    try {
+      const res = await fetch('/api/audit/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ targets: state.targets })
+      });
+
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `Server responded with status ${res.status}`);
+      }
+
+      const data = await res.json();
+      setState((prev) => ({
+        ...prev,
+        auditResults: data,
+        scanStatus: 'complete',
+        activeStep: 1
+      }));
+    } catch (err) {
+      setState((prev) => ({
+        ...prev,
+        scanError: err.message,
+        scanStatus: 'error'
+      }));
+    }
   };
 
-  return <AuditContext.Provider value={value}>{children}</AuditContext.Provider>;
+  return (
+    <AuditContext.Provider
+      value={{
+        state,
+        dispatch,
+        resetAudit,
+        targets: state.targets,
+        activeStep: state.activeStep,
+        scanStatus: state.scanStatus,
+        auditResults: state.auditResults,
+        results: state.auditResults,
+        scanError: state.scanError,
+        addTarget,
+        removeTarget,
+        setActiveStep,
+        startScan
+      }}
+    >
+      {children}
+    </AuditContext.Provider>
+  );
 }
 
 export function useAudit() {
@@ -81,5 +139,3 @@ export function useAudit() {
   }
   return context;
 }
-
-export default AuditContext;

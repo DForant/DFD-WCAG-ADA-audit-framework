@@ -1,4 +1,4 @@
-/**
+﻿/**
  * normalizer.js - Normalizes raw axe scan results
  * Implements normalization, rule dictionary merging, and remediation snippet attachment.
  */
@@ -69,13 +69,27 @@ export function normalizeAxeResults(raw) {
         };
       });
 
+      let remediationSummary = meta.remediationSummary;
+      if (
+        (v.id === 'aria-allowed-attr' || v.id === 'aria-required-attr') &&
+        nodes.some(
+          (n) =>
+            /<button\b/i.test(n.originalHtml) &&
+            /aria-selected/i.test(n.originalHtml) &&
+            !/role=["']tab["']/i.test(n.originalHtml)
+        )
+      ) {
+        remediationSummary =
+          'Add role="tab" to each <button> element that uses aria-selected (and ensure their parent container has role="tablist"). Keep your existing aria-selected="true"/"false" values.';
+      }
+
       return {
         ruleId: v.id,
         wcagId: meta.wcagId,
         wcagLevel: meta.wcagLevel,
         severity: v.impact || meta.severity || 'moderate',
         plainDescription: meta.plainDescription || v.description,
-        remediationSummary: meta.remediationSummary,
+        remediationSummary,
         helpUrl: v.helpUrl || '',
         nodes
       };

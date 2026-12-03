@@ -74,7 +74,13 @@ export function generateFixedSnippet(ruleId, originalHtml = '') {
           '$1\n  <title>Accessible Page Title - Organization</title>'
         );
       }
-      return '<head>\n  <title>Accessible Page Title - Organization</title>\n  ' + safeHtml + '\n</head>';
+      if (/<html\b[^>]*>/i.test(safeHtml)) {
+        return safeHtml.replace(
+          /(<html\b[^>]*>)/i,
+          '$1\n  <head>\n    <title>Accessible Page Title - Organization</title>\n  </head>'
+        );
+      }
+      return '<head>\n  <title>Accessible Page Title - Organization</title>\n</head>';
     }
     case 'html-has-lang': {
       return safeHtml.replace(/<html\b/i, '<html lang="en"');
@@ -94,18 +100,31 @@ export function generateFixedSnippet(ruleId, originalHtml = '') {
     case 'aria-allowed-attr':
     case 'aria-required-attr': {
       if (/aria-selected/i.test(safeHtml) && !/role=["']tab["']/i.test(safeHtml)) {
-        return safeHtml.replace(/<button\b/i, '<button role="tab" aria-selected="false"');
+        return safeHtml.replace(/<button\b/i, '<button role="tab"');
       }
       return safeHtml.replace(/<([a-zA-Z0-9]+)\b/i, '<$1 aria-describedby="desc-id"');
     }
     case 'color-contrast': {
+      // Only update inline style if the element already uses one
       if (/style=["']/i.test(safeHtml)) {
         if (/color:\s*[^;"]+/i.test(safeHtml)) {
           return safeHtml.replace(/color:\s*[^;"]+/, 'color: #1f2937');
         }
         return safeHtml.replace(/style=["']([^"]*)["']/, 'style="$1; color: #1f2937;"');
       }
-      return safeHtml.replace(/<([a-zA-Z0-9]+)\b/, '<$1 style="color: #1a365d;"');
+
+      // Otherwise, generate a stylesheet rule targeting the element's class, ID, or tag
+      const classMatch = safeHtml.match(/class=["']([^"']+)["']/i);
+      const idMatch = safeHtml.match(/id=["']([^"']+)["']/i);
+      const tagMatch = safeHtml.match(/<([a-zA-Z0-9]+)\b/);
+
+      const selector = classMatch
+        ? `.${classMatch[1].trim().split(/\s+/)[0]}`
+        : idMatch
+          ? `#${idMatch[1].trim()}`
+          : (tagMatch ? tagMatch[1].toLowerCase() : 'element');
+
+      return `/* Update in your stylesheet */\n${selector} {\n  color: #1a365d; /* Ensure >= 4.5:1 contrast */\n}`;
     }
     case 'meta-viewport': {
       return '<meta name="viewport" content="width=device-width, initial-scale=1.0">';

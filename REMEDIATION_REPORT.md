@@ -1,7 +1,7 @@
 # WCAG / ADA Remediation Report
 
 **Target URL:** file:///C:/Local/DeanForantDesigns/DFD-WCAG-ADA-audit-framework/tests/unit/index.html  
-**Audit Timestamp:** 2026-12-01T04:45:05.053Z  
+**Audit Timestamp:** 2026-12-03T01:47:09.112Z  
 **Test Method:** automated  
 
 ## 1. Executive Scorecard & Legal Risk Summary
@@ -66,10 +66,10 @@ This report provides an accessibility compliance audit against WCAG 2.1 Level AA
 #### Recommended Remediation:
 
 ```html
-<head>
-  <title>Accessible Page Title - Organization</title>
-  <html>
-</head>
+<html>
+  <head>
+    <title>Accessible Page Title - Organization</title>
+  </head>
 ```
 
 ### 3. [SERIOUS] html-has-lang
