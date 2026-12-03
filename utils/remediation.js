@@ -74,7 +74,13 @@ export function generateFixedSnippet(ruleId, originalHtml = '') {
           '$1\n  <title>Accessible Page Title - Organization</title>'
         );
       }
-      return '<head>\n  <title>Accessible Page Title - Organization</title>\n  ' + safeHtml + '\n</head>';
+      if (/<html\b[^>]*>/i.test(safeHtml)) {
+        return safeHtml.replace(
+          /(<html\b[^>]*>)/i,
+          '$1\n  <head>\n    <title>Accessible Page Title - Organization</title>\n  </head>'
+        );
+      }
+      return '<head>\n  <title>Accessible Page Title - Organization</title>\n</head>';
     }
     case 'html-has-lang': {
       return safeHtml.replace(/<html\b/i, '<html lang="en"');
