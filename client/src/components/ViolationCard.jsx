@@ -62,11 +62,33 @@ export function ViolationCard({ violation }) {
             {ruleId}
           </code>
         </div>
-        {nodes.length > 0 && (
-          <span style={{ fontSize: '12px', color: 'var(--color-text-muted, #718096)' }}>
-            {nodes.length} affected {nodes.length === 1 ? 'element' : 'elements'}
-          </span>
-        )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '12px', color: 'var(--color-text-muted, #718096)' }}>
+          {violation.targetUrl && (
+            <span
+              className="target-url-badge"
+              title={violation.targetUrl}
+              style={{
+                background: 'var(--color-bg-subtle, #f1f5f9)',
+                color: 'var(--color-text-secondary, #334155)',
+                border: '1px solid var(--color-border, #e2e8f0)',
+                padding: '2px 8px',
+                borderRadius: '4px',
+                fontFamily: 'monospace',
+                maxWidth: '320px',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {violation.targetUrl}
+            </span>
+          )}
+          {nodes.length > 0 && (
+            <span>
+              {nodes.length} affected {nodes.length === 1 ? 'element' : 'elements'}
+            </span>
+          )}
+        </div>
       </div>
 
       <p className="violation-description" style={{ margin: '0 0 12px 0', fontSize: '15px', color: 'var(--color-text-primary, #2d3748)' }}>

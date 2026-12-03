@@ -1,7 +1,7 @@
 # WCAG / ADA Remediation Report
 
 **Target URL:** https://deanforantdesigns.com/  
-**Audit Timestamp:** 2026-12-03T01:13:19.385Z  
+**Audit Timestamp:** 2026-12-03T01:28:19.103Z  
 **Test Method:** automated  
 
 ## 1. Executive Scorecard & Legal Risk Summary
@@ -104,7 +104,10 @@ This report provides an accessibility compliance audit against WCAG 2.1 Level AA
 #### Recommended Remediation:
 
 ```html
-<span style="color: #1a365d;" class="process-tabs__number">02</span>
+/* Update in your stylesheet */
+.process-tabs__number {
+  color: #1a365d; /* Ensure >= 4.5:1 contrast */
+}
 ```
 
 ## 4. Accessibility Statement
