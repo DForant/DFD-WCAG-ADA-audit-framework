@@ -18,6 +18,7 @@ export function AutomatedResultsStep() {
   if (scanStatus === 'loading') {
     return (
       <div role="status" aria-live="polite" className="automated-results-loading" style={{ padding: '32px', textAlign: 'center' }}>
+        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         <h3>Running Automated Accessibility Audit...</h3>
         <p style={{ color: 'var(--color-text-secondary, #4a5568)' }}>
           Auditing target(s): {targets.join(', ')}
