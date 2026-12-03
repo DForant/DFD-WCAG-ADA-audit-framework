@@ -1,15 +1,20 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 
 export function ViolationCard({ violation }) {
   const [copied, setCopied] = useState(false);
 
   const ruleId = violation.id || violation.ruleId || 'unknown-rule';
   const severity = (violation.impact || violation.severity || 'moderate').toLowerCase();
-  const wcagRef = violation.wcag || 'WCAG 2.1 AA';
+  const wcagRef = violation.wcagId
+    ? `WCAG ${violation.wcagId} (${violation.wcagLevel || 'AA'})`
+    : (violation.wcag || 'WCAG 2.1 AA');
   const description = violation.description || violation.plainDescription || 'Accessibility barrier detected.';
   const remediation = violation.remediationSummary || violation.help || 'Review element and apply compliant markup.';
-  const compliantExample = violation.compliantCodeExample || '<!-- No compliant example provided -->';
   const nodes = Array.isArray(violation.nodes) ? violation.nodes : [];
+  const compliantExample =
+    violation.compliantCodeExample ||
+    nodes.find((n) => n.fixedSnippet)?.fixedSnippet ||
+    '<!-- No compliant example provided -->';
 
   const handleCopy = async () => {
     try {
@@ -49,19 +54,27 @@ export function ViolationCard({ violation }) {
       {nodes.length > 0 && (
         <div className="problematic-nodes" style={{ marginBottom: '12px' }}>
           <h4 style={{ margin: '0 0 6px 0', fontSize: '14px', color: 'var(--color-text-primary, #1a202c)' }}>Offending DOM Element(s)</h4>
-          {nodes.slice(0, 3).map((node, idx) => (
-            <div key={idx} style={{ marginBottom: '8px' }}>
-              {node.target && <div style={{ fontSize: '12px', color: 'var(--color-text-muted, #718096)', marginBottom: '2px' }}>Selector: {Array.isArray(node.target) ? node.target.join(' ') : node.target}</div>}
-              <pre style={{ margin: 0, padding: '8px', background: 'var(--color-code-block-bg, #1a202c)', color: '#f7fafc', borderRadius: '4px', overflowX: 'auto', fontSize: '13px' }}>
-                <code>{node.html || '<!-- Node snippet unavailable -->'}</code>
-              </pre>
-              {node.failureSummary && (
-                <div style={{ fontSize: '13px', color: 'var(--color-danger, #e53e3e)', marginTop: '4px' }}>
-                  <strong>Failure:</strong> {node.failureSummary}
-                </div>
-              )}
-            </div>
-          ))}
+          {nodes.slice(0, 3).map((node, idx) => {
+            const selector = node.selector || (Array.isArray(node.target) ? node.target.join(' ') : node.target);
+            const htmlSnippet = node.originalHtml || node.html;
+            return (
+              <div key={idx} style={{ marginBottom: '8px' }}>
+                {selector && (
+                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted, #718096)', marginBottom: '2px' }}>
+                    Selector: {selector}
+                  </div>
+                )}
+                <pre style={{ margin: 0, padding: '8px', background: 'var(--color-code-block-bg, #1a202c)', color: '#f7fafc', borderRadius: '4px', overflowX: 'auto', fontSize: '13px' }}>
+                  <code>{htmlSnippet || '<!-- Node snippet unavailable -->'}</code>
+                </pre>
+                {node.failureSummary && (
+                  <div style={{ fontSize: '13px', color: 'var(--color-danger, #e53e3e)', marginTop: '4px' }}>
+                    <strong>Failure:</strong> {node.failureSummary}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       )}
 

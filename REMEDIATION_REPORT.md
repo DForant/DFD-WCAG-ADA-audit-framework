@@ -1,7 +1,7 @@
 # WCAG / ADA Remediation Report
 
-**Target URL:** file:///C:/Local/DeanForantDesigns/DFD-WCAG-ADA-audit-framework/tests/unit/index.html  
-**Audit Timestamp:** 2026-12-03T00:21:42.388Z  
+**Target URL:** https://deanforantdesigns.com/  
+**Audit Timestamp:** 2026-12-03T00:26:08.959Z  
 **Test Method:** automated  
 
 ## 1. Executive Scorecard & Legal Risk Summary
@@ -9,23 +9,69 @@
 This report provides an accessibility compliance audit against WCAG 2.1 Level AA standards and ADA requirements using automated testing methodology. Detected barriers present potential legal exposure and restrict access for users relying on assistive technologies.
 
 - **Critical Violations:** 1
-- **Serious Violations:** 3
+- **Serious Violations:** 1
 - **Moderate Violations:** 0
 - **Minor Violations:** 0
-- **Total Issues Detected:** 4
+- **Total Issues Detected:** 2
 
 ## 2. Prioritized Issue Matrix
 
 | Severity | Rule ID | WCAG Ref | Test Method | Description |
 | :--- | :--- | :--- | :--- | :--- |
+| **CRITICAL** | `aria-allowed-attr` | WCAG 4.1.2 (Name, Role, Value) | automated | Using unsupported ARIA attributes on elements invalidates accessibility semantics, preventing assistive technologies from interpreting component states. |
 | **SERIOUS** | `color-contrast` | WCAG 1.4.3 (Contrast Minimum) | automated | Low contrast text is difficult or impossible for users with visual impairments to read. Text must maintain a minimum 4.5:1 contrast ratio against its background. |
-| **SERIOUS** | `document-title` | WCAG 2.4.2 (Page Titled) | automated | Missing or empty page titles prevent users from understanding the document topic or navigating between multiple open tabs/windows efficiently. |
-| **SERIOUS** | `html-has-lang` | WCAG 3.1.1 (Language of Page) | automated | Screen readers require a valid lang attribute on the html element to load correct speech synthesis pronunciations and accents. |
-| **CRITICAL** | `image-alt` | WCAG 1.1.1 (Non-text Content) | automated | Images without alternative text are invisible to screen reader users, omitting vital context and information. |
 
 ## 3. Engineering Remediation Cards
 
-### 1. [SERIOUS] color-contrast
+### 1. [CRITICAL] aria-allowed-attr
+
+- **WCAG Criterion:** WCAG 4.1.2 (Name, Role, Value)
+- **Test Method:** automated
+- **Assistive Technology Barrier:** Using unsupported ARIA attributes on elements invalidates accessibility semantics, preventing assistive technologies from interpreting component states.
+- **Rule URL:** https://dequeuniversity.com/rules/axe/4.13/aria-allowed-attr?application=playwright
+
+#### Current Problematic HTML:
+
+```html
+<button class="process-tabs__tab process-tabs__tab--active" data-tab="discover" aria-selected="true">
+                                <span class="process-tabs__number">01</span>
+                                <span class="process-tabs__label">Discover</span>
+                            </button>
+```
+
+**Failure Summary:** Fix all of the following:
+  ARIA attribute is not allowed: aria-selected="true"
+
+```html
+<button class="process-tabs__tab" data-tab="define" aria-selected="false">
+                                <span class="process-tabs__number">02</span>
+                                <span class="process-tabs__label">Define</span>
+                            </button>
+```
+
+**Failure Summary:** Fix all of the following:
+  ARIA attribute is not allowed: aria-selected="false"
+
+```html
+<button class="process-tabs__tab" data-tab="design" aria-selected="false">
+                                <span class="process-tabs__number">03</span>
+                                <span class="process-tabs__label">Design</span>
+                            </button>
+```
+
+**Failure Summary:** Fix all of the following:
+  ARIA attribute is not allowed: aria-selected="false"
+
+#### Recommended Remediation:
+
+```html
+<button role="tab" aria-selected="false" class="process-tabs__tab process-tabs__tab--active" data-tab="discover" aria-selected="true">
+                                <span class="process-tabs__number">01</span>
+                                <span class="process-tabs__label">Discover</span>
+                            </button>
+```
+
+### 2. [SERIOUS] color-contrast
 
 - **WCAG Criterion:** WCAG 1.4.3 (Contrast Minimum)
 - **Test Method:** automated
@@ -35,89 +81,30 @@ This report provides an accessibility compliance audit against WCAG 2.1 Level AA
 #### Current Problematic HTML:
 
 ```html
-<p style="color: #777777; background-color: #aaaaaa;">Low contrast sample text</p>
+<span class="process-tabs__number">02</span>
 ```
 
 **Failure Summary:** Fix any of the following:
-  Element has insufficient color contrast of 1.92 (foreground color: #777777, background color: #aaaaaa, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1
+  Element has insufficient color contrast of 3.65 (foreground color: #4a6c9b, background color: #cbd6e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+
+```html
+<span class="process-tabs__number">03</span>
+```
+
+**Failure Summary:** Fix any of the following:
+  Element has insufficient color contrast of 3.65 (foreground color: #4a6c9b, background color: #cbd6e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
+
+```html
+<span class="process-tabs__number">04</span>
+```
+
+**Failure Summary:** Fix any of the following:
+  Element has insufficient color contrast of 3.65 (foreground color: #4a6c9b, background color: #cbd6e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1
 
 #### Recommended Remediation:
 
 ```html
-<p style="color: #1f2937; background-color: #aaaaaa;">Low contrast sample text</p>
-```
-
-### 2. [SERIOUS] document-title
-
-- **WCAG Criterion:** WCAG 2.4.2 (Page Titled)
-- **Test Method:** automated
-- **Assistive Technology Barrier:** Missing or empty page titles prevent users from understanding the document topic or navigating between multiple open tabs/windows efficiently.
-- **Rule URL:** https://dequeuniversity.com/rules/axe/4.13/document-title?application=playwright
-
-#### Current Problematic HTML:
-
-```html
-<html>
-```
-
-**Failure Summary:** Fix any of the following:
-  Document does not have a non-empty <title> element
-
-#### Recommended Remediation:
-
-```html
-<head>
-  <title>Accessible Page Title - Organization</title>
-  <html>
-</head>
-```
-
-### 3. [SERIOUS] html-has-lang
-
-- **WCAG Criterion:** WCAG 3.1.1 (Language of Page)
-- **Test Method:** automated
-- **Assistive Technology Barrier:** Screen readers require a valid lang attribute on the html element to load correct speech synthesis pronunciations and accents.
-- **Rule URL:** https://dequeuniversity.com/rules/axe/4.13/html-has-lang?application=playwright
-
-#### Current Problematic HTML:
-
-```html
-<html>
-```
-
-**Failure Summary:** Fix any of the following:
-  The <html> element does not have a lang attribute
-
-#### Recommended Remediation:
-
-```html
-<html lang="en">
-```
-
-### 4. [CRITICAL] image-alt
-
-- **WCAG Criterion:** WCAG 1.1.1 (Non-text Content)
-- **Test Method:** automated
-- **Assistive Technology Barrier:** Images without alternative text are invisible to screen reader users, omitting vital context and information.
-- **Rule URL:** https://dequeuniversity.com/rules/axe/4.13/image-alt?application=playwright
-
-#### Current Problematic HTML:
-
-```html
-<img src="missing.jpg">
-```
-
-**Failure Summary:** Fix any of the following:
-  Element does not have an alt attribute
-  aria-label attribute does not exist or is empty
-  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty
-  Element has no title attribute
-  Element's default semantics were not overridden with role="none" or role="presentation"
-
-#### Recommended Remediation:
-
-```html
-<img alt="Descriptive image context" src="missing.jpg">
+<span style="color: #1a365d;" class="process-tabs__number">02</span>
 ```
 
 ## 4. Accessibility Statement
