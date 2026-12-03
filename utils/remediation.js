@@ -94,7 +94,7 @@ export function generateFixedSnippet(ruleId, originalHtml = '') {
     case 'aria-allowed-attr':
     case 'aria-required-attr': {
       if (/aria-selected/i.test(safeHtml) && !/role=["']tab["']/i.test(safeHtml)) {
-        return safeHtml.replace(/<button\b/i, '<button role="tab" aria-selected="false"');
+        return safeHtml.replace(/<button\b/i, '<button role="tab"');
       }
       return safeHtml.replace(/<([a-zA-Z0-9]+)\b/i, '<$1 aria-describedby="desc-id"');
     }
