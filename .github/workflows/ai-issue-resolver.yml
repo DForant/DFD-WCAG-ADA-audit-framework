@@ -81,7 +81,9 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "fix(agent): automated remediation for #${{ github.event.issue.number }} - ${{ github.event.issue.title }}"
+          git commit -F - <<'EOF'
+          fix(agent): automated remediation for #${{ github.event.issue.number }} - ${{ github.event.issue.title }}
+          EOF
           git push origin ${{ env.TARGET_BRANCH }}
           echo "sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
