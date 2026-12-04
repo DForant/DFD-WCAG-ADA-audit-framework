@@ -5,6 +5,7 @@
 
 # node
 /node_modules
+/client/node_modules
 
 # Remediation Report
 REMEDIATION_REPORT.MD
@@ -12,3 +13,6 @@ REMEDIATION_REPORT.MD
 
 # audit-results.json
 audit-results.json
+
+# Environment variables
+.env
