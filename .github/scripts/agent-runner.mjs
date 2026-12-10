@@ -22,6 +22,9 @@ const DEFAULT_MODEL_CHAIN = [
   'gemini-3.1-flash-lite'
 ];
 
+const TRANSIENT_STATUSES = [429, 500, 502, 503, 504];
+const MAX_DELAY_MS = 60000;
+
 const CLIENT_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.json']);
 const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git']);
 
@@ -165,42 +168,97 @@ function runVerificationSuite() {
   }
 }
 
-async function generateWithRetry(ai, params, maxRetries = 5) {
-  const modelsToTry = getModelChain(params.model);
-  const TRANSIENT_STATUSES = [429, 500, 502, 503, 504];
-  const MAX_DELAY_MS = 60000;
+function extractErrorStatus(err) {
+  const raw =
+    err?.status ??
+    err?.statusCode ??
+    err?.code ??
+    err?.cause?.status ??
+    err?.cause?.statusCode ??
+    err?.response?.status ??
+    null;
 
-  for (const model of modelsToTry) {
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        return await ai.models.generateContent({ ...params, model });
-      } catch (err) {
-        const status = err?.status ?? err?.statusCode;
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string' && /^\d{3}$/.test(raw.trim())) return Number(raw.trim());
 
-        if (status === 404) {
-          console.warn(`${model} returned 404 (not found). Skipping to next fallback...`);
-          break;
-        }
+  const msg = String(err?.message || '');
+  const match = msg.match(/\b(429|500|502|503|504)\b/);
+  return match ? Number(match[1]) : null;
+}
 
-        const isTransient = TRANSIENT_STATUSES.includes(status);
-        if (!isTransient) throw err;
-
-        if (attempt === maxRetries) {
-          console.warn(`${model} exhausted retries (${status}). Trying next fallback...`);
-          break;
-        }
-
-        const baseDelay = Math.min(5000 * Math.pow(2, attempt - 1), MAX_DELAY_MS);
-        const jitter = Math.floor(Math.random() * 2000);
-        const delayMs = baseDelay + jitter;
-
-        console.warn(`${model} returned ${status} (attempt ${attempt}/${maxRetries}). Retrying in ${(delayMs / 1000).toFixed(1)}s...`);
-        await new Promise((r) => setTimeout(r, delayMs));
-      }
-    }
+function isTransientApiError(err) {
+  const status = extractErrorStatus(err);
+  if (status !== null && TRANSIENT_STATUSES.includes(status)) {
+    return true;
   }
 
-  throw new Error(`All models failed due to transient API errors: ${modelsToTry.join(', ')}`);
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('overloaded') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout') ||
+    msg.includes('fetch failed')
+  );
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function generateWithRetry(ai, params, maxRetries = 5, maxCycleRetries = 2) {
+  const modelsToTry = getModelChain(params.model);
+
+  for (let cycle = 0; cycle <= maxCycleRetries; cycle++) {
+    let hitNonTransientError = false;
+
+    for (const model of modelsToTry) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          return await ai.models.generateContent({ ...params, model });
+        } catch (err) {
+          const status = extractErrorStatus(err);
+
+          if (status === 404) {
+            console.warn(`${model} returned 404 (not found). Skipping to next fallback...`);
+            break;
+          }
+
+          if (!isTransientApiError(err)) {
+            hitNonTransientError = true;
+            throw err;
+          }
+
+          if (attempt === maxRetries) {
+            console.warn(`${model} exhausted retries (${status ?? 'transient'}). Trying next fallback...`);
+            break;
+          }
+
+          const baseDelay = Math.min(5000 * Math.pow(2, attempt - 1), MAX_DELAY_MS);
+          const jitter = Math.floor(Math.random() * 2000);
+          const delayMs = baseDelay + jitter;
+
+          console.warn(
+            `${model} returned ${status ?? 'transient error'} (attempt ${attempt}/${maxRetries}). Retrying in ${(delayMs / 1000).toFixed(1)}s...`
+          );
+          await sleep(delayMs);
+        }
+      }
+    }
+
+    if (!hitNonTransientError && cycle < maxCycleRetries) {
+      const coolDownMs = (cycle + 1) * 30000 + Math.floor(Math.random() * 5000);
+      console.warn(
+        `All models hit transient errors on cycle ${cycle + 1}/${maxCycleRetries + 1}. Cooling down for ${(coolDownMs / 1000).toFixed(1)}s before retrying...`
+      );
+      await sleep(coolDownMs);
+      continue;
+    }
+
+    throw new Error(`All models failed due to transient API errors: ${modelsToTry.join(', ')}`);
+  }
 }
 
 async function askAgent(prompt) {
@@ -213,6 +271,10 @@ async function askAgent(prompt) {
   You are an autonomous senior software engineer.
   You implement features, fix issues, and write tests for a WCAG/ADA audit tool (Node.js backend + React/Vite client in client/).
   You adhere strictly to ES Modules (import/export).
+
+  IMPORT & FILE EXISTENCE RULE:
+  Only import local modules/components that exist in the provided Context Codebase or that you explicitly create in this response.
+  Never invent or guess non-existent step or component imports (such as DashboardStep or RemediationReportStep).
 
   FILE OPERATIONS RULE:
   Return ONLY a valid JSON array of file operations.
@@ -277,7 +339,7 @@ Description:
 ${issueBody}
 -----------------
 
-Implement the necessary code, file moves/deletions, and test updates to resolve the issue. Ensure syntax, logic, 'npm test', and 'client' Vite build all pass.
+Implement the necessary code, file moves/deletions, and test updates to resolve the issue. Only import existing files from the provided Context Codebase or files you create in your output. Ensure syntax, logic, 'npm test', and 'client' Vite build all pass.
 `;
 
   const MAX_ATTEMPTS = 5;
@@ -320,7 +382,7 @@ ${verification.logs}
 Current Codebase:
 ${codebase}
 
-Fix the exact syntax, import path, runtime, or logic errors identified in the log so verification exits with code 0.
+Fix the exact syntax, import path, runtime, or logic errors identified in the log so verification exits with code 0. Only import files that exist in Current Codebase or files you write in this response.
 
 CRITICAL SYNTAX GUARD:
 If the error mentions "SyntaxError: Unexpected identifier '$'" or invalid tokens in reporter.js:
@@ -346,3 +408,4 @@ Return ONLY the corrected JSON file operations array.
 }
 
 run();
+```[cite: 6]
