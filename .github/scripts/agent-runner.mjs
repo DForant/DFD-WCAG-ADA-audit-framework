@@ -408,4 +408,3 @@ Return ONLY the corrected JSON file operations array.
 }
 
 run();
-```[cite: 6]
