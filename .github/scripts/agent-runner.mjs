@@ -15,6 +15,20 @@ if (!apiKey) {
 
 const ai = new GoogleGenAI({ apiKey });
 
+const DEFAULT_MODEL_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite'
+];
+
+function getModelChain(primaryModel) {
+  if (process.env.GEMINI_MODELS) {
+    return process.env.GEMINI_MODELS.split(',').map((m) => m.trim()).filter(Boolean);
+  }
+  return [...new Set([primaryModel, ...DEFAULT_MODEL_CHAIN].filter(Boolean))];
+}
+
 function getCodebaseContext() {
   const targetFiles = [
     'package.json',
@@ -56,7 +70,6 @@ function writeFilesToDisk(fileList) {
 
 function runVerificationSuite() {
   try {
-
     const pkgChanged = execSync('git status --porcelain package.json').toString().trim();
     if (pkgChanged) {
       console.log('package.json updated — running npm install...');
@@ -73,30 +86,43 @@ function runVerificationSuite() {
   }
 }
 
-async function generateWithRetry(ai, params, maxRetries = 4) {
-  const modelsToTry = [params.model, 'gemini-3.1-flash-lite'];
+async function generateWithRetry(ai, params, maxRetries = 5) {
+  const modelsToTry = getModelChain(params.model);
+  const TRANSIENT_STATUSES = [429, 500, 502, 503, 504];
+  const MAX_DELAY_MS = 60000;
 
   for (const model of modelsToTry) {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         return await ai.models.generateContent({ ...params, model });
       } catch (err) {
-        const isTransient = [429, 500, 503].includes(err?.status);
-        if (!isTransient) throw err;
+        const status = err?.status ?? err?.statusCode;
 
-        if (attempt === maxRetries) {
-          console.warn(`${model} exhausted retries (${err.status}). Trying next fallback...`);
+        // Skip immediately if a fallback model ID is unavailable on this key/tier
+        if (status === 404) {
+          console.warn(`${model} returned 404 (not found). Skipping to next fallback...`);
           break;
         }
 
-        const delayMs = 5000 * Math.pow(2, attempt - 1);
-        console.warn(`${model} returned ${err.status}. Retrying in ${delayMs / 1000}s...`);
+        const isTransient = TRANSIENT_STATUSES.includes(status);
+        if (!isTransient) throw err;
+
+        if (attempt === maxRetries) {
+          console.warn(`${model} exhausted retries (${status}). Trying next fallback...`);
+          break;
+        }
+
+        const baseDelay = Math.min(5000 * Math.pow(2, attempt - 1), MAX_DELAY_MS);
+        const jitter = Math.floor(Math.random() * 2000);
+        const delayMs = baseDelay + jitter;
+
+        console.warn(`${model} returned ${status} (attempt ${attempt}/${maxRetries}). Retrying in ${(delayMs / 1000).toFixed(1)}s...`);
         await new Promise((r) => setTimeout(r, delayMs));
       }
     }
   }
 
-  throw new Error('All models failed due to transient API errors.');
+  throw new Error(`All models failed due to transient API errors: ${modelsToTry.join(', ')}`);
 }
 
 async function askAgent(prompt) {
