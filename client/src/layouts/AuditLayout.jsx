@@ -8,11 +8,7 @@ import RemediationReportStep from '../steps/RemediationReportStep';
 import DashboardStep from '../steps/DashboardStep';
 
 export default function AuditLayout() {
-  const { state, dispatch } = useAudit();
-
-  const handleStepClick = (stepIndex) => {
-    dispatch({ type: 'SET_ACTIVE_STEP', payload: stepIndex });
-  };
+  const { state, dispatch, setHybridComplete } = useAudit();
 
   const handleNavigateNext = () => {
     const nextStep = Math.min(state.activeStep + 1, 4);
@@ -28,7 +24,8 @@ export default function AuditLayout() {
       case 2:
         return (
           <HybridAnalysisStep
-            scanTarget={state.scanTarget || state.results?.[0]?.url || ''}
+            scanTarget={state.targets?.[0] || state.results?.[0]?.url || ''}
+            onComplete={(isComplete) => setHybridComplete(isComplete)}
             onNavigateNext={handleNavigateNext}
           />
         );
@@ -42,12 +39,17 @@ export default function AuditLayout() {
   };
 
   return (
-    <div className="audit-layout">
-      <header className="audit-header">
-        <h1>WCAG / ADA Compliance Audit</h1>
-        <PillStepper activeStep={state.activeStep} onStepClick={handleStepClick} />
+    <div className="audit-layout min-h-screen bg-gray-100 flex flex-col">
+      <header className="audit-header bg-white shadow border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <h1 className="text-xl font-bold text-gray-900">WCAG / ADA Compliance Audit</h1>
+          <span className="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-medium">
+            Phase 4 Workflow
+          </span>
+        </div>
+        <PillStepper />
       </header>
-      <main className="audit-content">
+      <main className="audit-content flex-1 max-w-7xl w-full mx-auto p-6">
         {renderStepContent()}
       </main>
     </div>

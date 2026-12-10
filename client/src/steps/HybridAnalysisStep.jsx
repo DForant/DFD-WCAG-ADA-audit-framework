@@ -20,7 +20,7 @@ const HYBRID_CRITERIA = [
     wcag: '1.1.1',
     title: 'Alt-Text Quality & Context',
     description: 'Non-text content has text alternatives that convey equivalent information, rather than superficial labels.',
-    guidance: 'Inspect images and icons. Ensure alt text describes the function or content accurately rather than just repeating file names or saying "image".'
+    guidance: 'Inspect images and icons. Ensure alt text describes the function or content accurately rather than just repeating file names or saying \'image\'.' 
   },
   {
     id: 'dynamic-aria-updates',

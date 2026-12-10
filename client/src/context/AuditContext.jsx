@@ -6,16 +6,22 @@ const STORAGE_KEY = 'dfd_wcag_audit_state';
 const DEFAULT_STATE = {
   targets: ['tests/unit/index.html'],
   activeStep: 0,
-  scanStatus: 'idle', // 'idle' | 'loading' | 'complete' | 'error'
+  scanStatus: 'idle',
   auditResults: null,
-  scanError: null
+  scanError: null,
+  hybridComplete: false
 };
 
 function loadInitialState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
-      return { ...DEFAULT_STATE, ...JSON.parse(saved), scanStatus: JSON.parse(saved).scanStatus === 'loading' ? 'idle' : JSON.parse(saved).scanStatus };
+      const parsed = JSON.parse(saved);
+      return {
+        ...DEFAULT_STATE,
+        ...parsed,
+        scanStatus: parsed.scanStatus === 'loading' ? 'idle' : parsed.scanStatus
+      };
     }
   } catch {
     // ignore storage errors
@@ -52,8 +58,13 @@ export function AuditProvider({ children }) {
     });
   };
 
+  const setHybridComplete = (isComplete) => {
+    setState((prev) => ({ ...prev, hybridComplete: isComplete }));
+  };
+
   const resetAudit = () => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('dfd_hybrid_evaluations');
     setState(DEFAULT_STATE);
   };
 
@@ -64,6 +75,9 @@ export function AuditProvider({ children }) {
         break;
       case 'RESET_AUDIT':
         resetAudit();
+        break;
+      case 'SET_HYBRID_COMPLETE':
+        setHybridComplete(action.payload);
         break;
       default:
         break;
@@ -121,9 +135,11 @@ export function AuditProvider({ children }) {
         auditResults: state.auditResults,
         results: state.auditResults,
         scanError: state.scanError,
+        hybridComplete: state.hybridComplete,
         addTarget,
         removeTarget,
         setActiveStep,
+        setHybridComplete,
         startScan
       }}
     >

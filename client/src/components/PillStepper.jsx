@@ -13,6 +13,9 @@ export function PillStepper() {
   const { state, dispatch, resetAudit } = useAudit();
 
   const handleStepClick = (stepId) => {
+    if (stepId === 2 && state.scanStatus !== 'complete') return;
+    if (stepId === 3 && (!state.scanStatus === 'complete' || !state.hybridComplete)) return;
+    if (stepId === 4 && state.scanStatus !== 'complete') return;
     dispatch({ type: 'SET_ACTIVE_STEP', payload: stepId });
   };
 
@@ -23,11 +26,19 @@ export function PillStepper() {
           const isActive = state.activeStep === step.id;
           const isCompleted = state.activeStep > step.id;
 
+          let isDisabled = false;
+          if (step.id === 2 && state.scanStatus !== 'complete') isDisabled = true;
+          if (step.id === 3 && (state.scanStatus !== 'complete' || !state.hybridComplete)) isDisabled = true;
+          if (step.id === 4 && state.scanStatus !== 'complete') isDisabled = true;
+
           let backgroundColor = 'var(--pill-inactive-bg, #e2e8f0)';
           let textColor = 'var(--pill-inactive-text, #475569)';
           let borderColor = 'transparent';
 
-          if (isActive) {
+          if (isDisabled) {
+            backgroundColor = 'var(--pill-disabled-bg, #f1f5f9)';
+            textColor = 'var(--pill-disabled-text, #94a3b8)';
+          } else if (isActive) {
             backgroundColor = 'var(--pill-active-bg, #2563eb)';
             textColor = 'var(--pill-active-text, #ffffff)';
           } else if (isCompleted) {
@@ -39,7 +50,8 @@ export function PillStepper() {
           return (
             <button
               key={step.id}
-              onClick={() => handleStepClick(step.id)}
+              onClick={() => !isDisabled && handleStepClick(step.id)}
+              disabled={isDisabled}
               aria-current={isActive ? 'step' : undefined}
               style={{
                 padding: '0.5rem 1rem',
@@ -48,8 +60,9 @@ export function PillStepper() {
                 backgroundColor,
                 color: textColor,
                 fontWeight: isActive ? '600' : '500',
-                cursor: 'pointer',
+                cursor: isDisabled ? 'not-allowed' : 'pointer',
                 fontSize: '0.875rem',
+                opacity: isDisabled ? 0.6 : 1,
                 transition: 'all 0.2s ease'
               }}
             >
