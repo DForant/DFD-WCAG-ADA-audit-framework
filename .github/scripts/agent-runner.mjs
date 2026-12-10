@@ -22,11 +22,32 @@ const DEFAULT_MODEL_CHAIN = [
   'gemini-3.1-flash-lite'
 ];
 
+const CLIENT_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.json']);
+const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git']);
+
 function getModelChain(primaryModel) {
   if (process.env.GEMINI_MODELS) {
     return process.env.GEMINI_MODELS.split(',').map((m) => m.trim()).filter(Boolean);
   }
   return [...new Set([primaryModel, ...DEFAULT_MODEL_CHAIN].filter(Boolean))];
+}
+
+function collectFilesRecursively(dir, allowedExtensions) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (IGNORED_DIRS.has(entry.name)) continue;
+
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFilesRecursively(fullPath, allowedExtensions));
+    } else if (allowedExtensions.has(path.extname(entry.name))) {
+      results.push(fullPath.split(path.sep).join('/'));
+    }
+  }
+
+  return results.sort();
 }
 
 function getCodebaseContext() {
@@ -37,34 +58,75 @@ function getCodebaseContext() {
     'normalize.js',
     'reporter.js',
     'targets.json',
-    'data/wcag-rule-dictionary.json'
+    'data/wcag-rule-dictionary.json',
+    'client/package.json',
+    'client/vite.config.js'
   ];
 
-  let context = '';
+  const filesToRead = [];
   for (const file of targetFiles) {
     if (fs.existsSync(file)) {
-      context += `\n--- File: ${file} ---\n` + fs.readFileSync(file, 'utf8') + '\n';
+      filesToRead.push(file);
     }
   }
 
   if (fs.existsSync('tests')) {
-    const testFiles = fs.readdirSync('tests').filter(f => f.endsWith('.js') || f.endsWith('.mjs'));
-    for (const file of testFiles) {
-      context += `\n--- File: tests/${file} ---\n` + fs.readFileSync(`tests/${file}`, 'utf8') + '\n';
-    }
+    const testFiles = fs
+      .readdirSync('tests')
+      .filter((f) => f.endsWith('.js') || f.endsWith('.mjs'))
+      .sort()
+      .map((f) => `tests/${f}`);
+    filesToRead.push(...testFiles);
+  }
+
+  filesToRead.push(...collectFilesRecursively('client/src', CLIENT_EXTENSIONS));
+
+  let context = '';
+  for (const file of filesToRead) {
+    context += `\n--- File: ${file} ---\n` + fs.readFileSync(file, 'utf8') + '\n';
   }
 
   return context;
 }
 
-function writeFilesToDisk(fileList) {
+function resolveSafeRepoPath(relativePath) {
+  const repoRoot = process.cwd();
+  const normalized = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+  const resolved = path.resolve(repoRoot, normalized);
+
+  if (!resolved.startsWith(repoRoot + path.sep) || normalized.startsWith('.git/')) {
+    throw new Error(`Refusing unsafe file path outside repo: ${relativePath}`);
+  }
+
+  return { normalized, resolved };
+}
+
+function applyFileChanges(fileList) {
   for (const file of fileList) {
-    const dir = path.dirname(file.filePath);
+    const action = file.action || 'write';
+    const { normalized, resolved } = resolveSafeRepoPath(file.filePath);
+
+    if (action === 'delete') {
+      if (fs.existsSync(resolved)) {
+        fs.unlinkSync(resolved);
+        console.log(`[Disk Delete] Removed: ${normalized}`);
+      } else {
+        console.warn(`[Disk Delete] Skipped (not found): ${normalized}`);
+      }
+      continue;
+    }
+
+    if (typeof file.content !== 'string') {
+      console.warn(`[Disk Write] Skipped (missing content): ${normalized}`);
+      continue;
+    }
+
+    const dir = path.dirname(resolved);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(file.filePath, file.content, 'utf8');
-    console.log(`[Disk Write] Updated: ${file.filePath}`);
+    fs.writeFileSync(resolved, file.content, 'utf8');
+    console.log(`[Disk Write] Updated: ${normalized}`);
   }
 }
 
@@ -76,8 +138,25 @@ function runVerificationSuite() {
       execSync('npm install', { stdio: 'inherit' });
     }
 
-    const output = execSync('npm test', { encoding: 'utf8', stdio: 'pipe' });
-    return { success: true, logs: output };
+    let logs = execSync('npm test', { encoding: 'utf8', stdio: 'pipe' });
+
+    if (fs.existsSync('client/package.json')) {
+      const clientPkgChanged = execSync('git status --porcelain client/package.json').toString().trim();
+      if (clientPkgChanged || !fs.existsSync('client/node_modules')) {
+        console.log('Installing client dependencies...');
+        execSync('npm install', { cwd: 'client', stdio: 'inherit' });
+      }
+
+      console.log('Running client Vite build check...');
+      const buildOutput = execSync('npm run build', {
+        cwd: 'client',
+        encoding: 'utf8',
+        stdio: 'pipe'
+      });
+      logs += '\n--- Client Build ---\n' + buildOutput;
+    }
+
+    return { success: true, logs };
   } catch (error) {
     return {
       success: false,
@@ -98,7 +177,6 @@ async function generateWithRetry(ai, params, maxRetries = 5) {
       } catch (err) {
         const status = err?.status ?? err?.statusCode;
 
-        // Skip immediately if a fallback model ID is unavailable on this key/tier
         if (status === 404) {
           console.warn(`${model} returned 404 (not found). Skipping to next fallback...`);
           break;
@@ -133,8 +211,14 @@ async function askAgent(prompt) {
     config: {
       systemInstruction: `
   You are an autonomous senior software engineer.
-  You implement features, fix issues, and write tests for a WCAG/ADA audit tool.
-  You adhere strictly to Node.js ES Modules (import/export).
+  You implement features, fix issues, and write tests for a WCAG/ADA audit tool (Node.js backend + React/Vite client in client/).
+  You adhere strictly to ES Modules (import/export).
+
+  FILE OPERATIONS RULE:
+  Return ONLY a valid JSON array of file operations.
+  - To create or update a file: { "action": "write", "filePath": "relative/path", "content": "full file source" }
+  - To delete an obsolete or duplicate file: { "action": "delete", "filePath": "relative/path" }
+  - To move/rename a file: emit BOTH a "write" entry for the new path and a "delete" entry for the old path.
 
   CRITICAL JAVASCRIPT SYNTAX RULE:
   Never nest unescaped backticks inside a template literal.
@@ -150,20 +234,26 @@ async function askAgent(prompt) {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     const filePath = path.resolve(__dirname, '../data/file.json');
   OR use: path.resolve(process.cwd(), 'data/file.json')
-
-  Return ONLY a valid JSON array of objects representing modified or created files.
   `,
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.ARRAY,
-        description: 'List of files modified or created',
+        description: 'List of file operations (write or delete)',
         items: {
           type: Type.OBJECT,
           properties: {
-            filePath: { type: Type.STRING, description: 'Relative file path' },
-            content: { type: Type.STRING, description: 'Full updated source code' }
+            action: {
+              type: Type.STRING,
+              enum: ['write', 'delete'],
+              description: 'Use "write" to create/update a file, or "delete" to remove a file'
+            },
+            filePath: { type: Type.STRING, description: 'Relative file path from repo root' },
+            content: {
+              type: Type.STRING,
+              description: 'Full updated source code (required when action is "write")'
+            }
           },
-          required: ['filePath', 'content']
+          required: ['action', 'filePath']
         }
       }
     }
@@ -187,7 +277,7 @@ Description:
 ${issueBody}
 -----------------
 
-Implement the necessary code and test updates to resolve the issue. Ensure syntax and logic will pass 'npm test'.
+Implement the necessary code, file moves/deletions, and test updates to resolve the issue. Ensure syntax, logic, 'npm test', and 'client' Vite build all pass.
 `;
 
   const MAX_ATTEMPTS = 5;
@@ -203,27 +293,26 @@ Implement the necessary code and test updates to resolve the issue. Ensure synta
       break;
     }
 
-    writeFilesToDisk(files);
+    applyFileChanges(files);
 
-    console.log('Running test verification suite...');
+    console.log('Running verification suite (tests + client build)...');
     const verification = runVerificationSuite();
 
     if (verification.success) {
-      console.log('✅ Verification passed. All tests and syntax checks are green.');
+      console.log('✅ Verification passed. All tests and client build checks are green.');
       passed = true;
     } else {
       console.warn(`❌ Verification failed on attempt ${attempt}.`);
       console.warn(`Error Output:\n${verification.logs}`);
 
       if (attempt === MAX_ATTEMPTS) {
-        console.error('Reached maximum retry limit without passing tests.');
+        console.error('Reached maximum retry limit without passing verification.');
         process.exit(1);
       }
 
-      // === UPDATED RETRY PROMPT START ===
       codebase = getCodebaseContext();
       prompt = `
-Your previous code modifications failed 'npm test'.
+Your previous modifications failed verification ('npm test' and/or 'client' Vite build).
 
 Failure Log:
 ${verification.logs}
@@ -231,7 +320,7 @@ ${verification.logs}
 Current Codebase:
 ${codebase}
 
-Fix the exact syntax, runtime, or logic errors identified in the log so that 'npm test' exits with code 0.
+Fix the exact syntax, import path, runtime, or logic errors identified in the log so verification exits with code 0.
 
 CRITICAL SYNTAX GUARD:
 If the error mentions "SyntaxError: Unexpected identifier '$'" or invalid tokens in reporter.js:
@@ -244,9 +333,8 @@ markdown += '| \`' + v.id + '\` |';
 OR:
 markdown += \`| \\\`\${v.id}\\\` |\`;
 
-Return ONLY the corrected JSON file list.
+Return ONLY the corrected JSON file operations array.
 `;
-      // === UPDATED RETRY PROMPT END ===
 
       attempt++;
     }
