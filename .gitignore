@@ -17,3 +17,7 @@ audit-results.json
 
 # Environment variables
 .env
+
+# Distribution
+/dist
+/client/dist
