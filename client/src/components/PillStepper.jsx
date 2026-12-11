@@ -18,11 +18,11 @@ export function PillStepper() {
     // Step 1 (Automated Audit): allowed if targets exist
     // Step 2 (Hybrid Analysis): allowed if scanStatus === 'complete'
     // Step 3 (Manual Testing): allowed if scanStatus === 'complete' && state.hybridComplete
-    // Step 4 (Report Export): allowed if scanStatus === 'complete'
+    // Step 4 (Report Export): allowed if scanStatus === 'complete' && state.hybridComplete
     if (stepId === 1 && (!state.targets || state.targets.length === 0)) return;
     if (stepId === 2 && state.scanStatus !== 'complete') return;
     if (stepId === 3 && (state.scanStatus !== 'complete' || !state.hybridComplete)) return;
-    if (stepId === 4 && state.scanStatus !== 'complete') return;
+    if (stepId === 4 && (state.scanStatus !== 'complete' || !state.hybridComplete)) return;
     dispatch({ type: 'SET_ACTIVE_STEP', payload: stepId });
   };
 
@@ -37,7 +37,7 @@ export function PillStepper() {
           if (step.id === 1 && (!state.targets || state.targets.length === 0)) isDisabled = true;
           if (step.id === 2 && state.scanStatus !== 'complete') isDisabled = true;
           if (step.id === 3 && (state.scanStatus !== 'complete' || !state.hybridComplete)) isDisabled = true;
-          if (step.id === 4 && state.scanStatus !== 'complete') isDisabled = true;
+          if (step.id === 4 && (state.scanStatus !== 'complete' || !state.hybridComplete)) isDisabled = true;
 
           let backgroundColor = 'var(--pill-inactive-bg, #e2e8f0)';
           let textColor = 'var(--pill-inactive-text, #475569)';
