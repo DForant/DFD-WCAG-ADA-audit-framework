@@ -18,27 +18,27 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
   if (scanStatus === 'loading') {
     return (
-      <div role="status" aria-live="polite" className="automated-results-loading" style={{ padding: '32px', textAlign: 'center' }}>
+      <div role="status" aria-live="polite" className="card" style={{ textAlign: 'center', padding: '3rem' }}>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        <h3>Running Automated Accessibility Audit...</h3>
-        <p style={{ color: 'var(--color-text-secondary, #4a5568)' }}>
+        <h3 style={{ fontFamily: 'var(--font-family-heading)', fontSize: 'var(--font-size-h3)', marginBottom: '0.5rem' }}>Running Automated Accessibility Audit...</h3>
+        <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)' }}>
           Auditing target(s): {targets.join(', ')}
         </p>
-        <div className="spinner" style={{ margin: '16px auto', width: '32px', height: '32px', border: '4px solid var(--color-border, #e2e8f0)', borderTop: '4px solid var(--color-primary, #3182ce)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+        <div className="spinner" style={{ margin: '2rem auto', width: '40px', height: '40px', border: '4px solid var(--color-border-subtle)', borderTop: '4px solid var(--color-action-primary)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
       </div>
     );
   }
 
   if (scanStatus === 'error') {
     return (
-      <div role="alert" className="automated-results-error" style={{ padding: '24px', background: 'var(--color-danger-bg, #fff5f5)', border: '1px solid var(--color-danger, #feb2b2)', borderRadius: '8px', color: 'var(--color-danger-text, #c53030)' }}>
-        <h3>Scan Execution Error</h3>
-        <p>{scanError || 'Failed to execute automated scan.'}</p>
-        <div style={{ display: 'flex', gap: '12px', marginTop: '16px' }}>
-          <button onClick={startScan} style={{ padding: '8px 16px', background: 'var(--color-primary, #3182ce)', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>
+      <div role="alert" className="card" style={{ borderColor: '#fca5a5', background: 'var(--color-surface-subtle)' }}>
+        <h3 style={{ color: '#991b1b', fontSize: 'var(--font-size-h3)' }}>Scan Execution Error</h3>
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-body-sm)' }}>{scanError || 'Failed to execute automated scan.'}</p>
+        <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+          <button onClick={startScan} className="btn-primary">
             Retry Scan
           </button>
-          <button onClick={() => setActiveStep(0)} style={{ padding: '8px 16px', background: 'transparent', border: '1px solid var(--color-border, #cbd5e0)', borderRadius: '4px', cursor: 'pointer' }}>
+          <button onClick={() => setActiveStep(0)} className="btn-secondary">
             Back to Target Setup
           </button>
         </div>
@@ -48,14 +48,14 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
   if (!auditResults) {
     return (
-      <div className="automated-results-empty" style={{ padding: '32px', textAlign: 'center', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', maxWidth: '600px', margin: '32px auto' }}>
-        <h3>No Automated Scan Results Yet</h3>
-        <p style={{ color: 'var(--color-text-secondary, #4a5568)', marginBottom: '20px' }}>
+      <div className="card" style={{ textAlign: 'center', maxWidth: '600px', margin: '2rem auto' }}>
+        <h3 style={{ fontSize: 'var(--font-size-h3)', marginBottom: '0.5rem' }}>No Automated Scan Results Yet</h3>
+        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
           Configure your audit targets and start a scan to view automated WCAG/ADA violations.
         </p>
         <button
           onClick={() => setActiveStep(0)}
-          style={{ padding: '10px 20px', background: 'var(--color-primary, #3182ce)', color: '#fff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}
+          className="btn-primary"
         >
           Go to Target Setup
         </button>
@@ -116,43 +116,43 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   };
 
   return (
-    <div className="automated-results-step" style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto' }}>
-      <h2>Automated Execution & Results</h2>
-      <p style={{ color: 'var(--color-text-secondary, #4a5568)', marginBottom: '24px' }}>
+    <div className="card" style={{ maxWidth: '1000px', margin: '0 auto' }}>
+      <h2 style={{ fontSize: 'var(--font-size-h2)', marginBottom: '0.5rem' }}>Automated Execution & Results</h2>
+      <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
         Review accessibility violations detected across audited targets categorized by severity and WCAG standards.
       </p>
 
-      <div className="summary-scorecard" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '16px', marginBottom: '24px' }}>
-        <div style={{ padding: '16px', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: 'var(--color-critical, #e53e3e)' }}>{totalCritical}</div>
-          <div style={{ fontSize: '13px', color: 'var(--color-text-secondary, #718096)' }}>Critical</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
+        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#dc2626' }}>{totalCritical}</div>
+          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Critical</div>
         </div>
-        <div style={{ padding: '16px', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: 'var(--color-serious, #dd6b20)' }}>{totalSerious}</div>
-          <div style={{ fontSize: '13px', color: 'var(--color-text-secondary, #718096)' }}>Serious</div>
+        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#d97706' }}>{totalSerious}</div>
+          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Serious</div>
         </div>
-        <div style={{ padding: '16px', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: 'var(--color-moderate, #d69e2e)' }}>{totalModerate}</div>
-          <div style={{ fontSize: '13px', color: 'var(--color-text-secondary, #718096)' }}>Moderate</div>
+        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#ca8a04' }}>{totalModerate}</div>
+          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Moderate</div>
         </div>
-        <div style={{ padding: '16px', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: 'var(--color-minor, #3182ce)' }}>{totalMinor}</div>
-          <div style={{ fontSize: '13px', color: 'var(--color-text-secondary, #718096)' }}>Minor</div>
+        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: 'var(--color-action-accent)' }}>{totalMinor}</div>
+          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Minor</div>
         </div>
-        <div style={{ padding: '16px', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', textAlign: 'center' }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: 'var(--color-text-primary, #1a202c)' }}>{totalIssues}</div>
-          <div style={{ fontSize: '13px', color: 'var(--color-text-secondary, #718096)' }}>Total Issues</div>
+        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
+          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: 'var(--color-text-primary)' }}>{totalIssues}</div>
+          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Total Issues</div>
         </div>
       </div>
 
-      <div className="filters-bar" style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
         <div>
-          <label htmlFor="severity-filter" style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Filter Severity:</label>
+          <label htmlFor="severity-filter" style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', marginBottom: '0.25rem' }}>Filter Severity:</label>
           <select
             id="severity-filter"
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
-            style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--color-border, #cbd5e0)' }}
+            style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-surface-subtle)', color: 'var(--color-text-primary)' }}
           >
             <option value="all">All Severities</option>
             <option value="critical">Critical</option>
@@ -164,12 +164,12 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
         {targetUrls.length > 1 && (
           <div>
-            <label htmlFor="target-filter" style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '4px' }}>Filter Target URL:</label>
+            <label htmlFor="target-filter" style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', marginBottom: '0.25rem' }}>Filter Target URL:</label>
             <select
               id="target-filter"
               value={selectedTargetUrl}
               onChange={(e) => setSelectedTargetUrl(e.target.value)}
-              style={{ padding: '8px', borderRadius: '4px', border: '1px solid var(--color-border, #cbd5e0)' }}
+              style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-surface-subtle)', color: 'var(--color-text-primary)' }}
             >
               <option value="all">All Target URLs</option>
               {targetUrls.map((url) => (
@@ -181,11 +181,11 @@ export function AutomatedResultsStep({ onNavigateNext }) {
       </div>
 
       {resultsList.some((r) => r.status === 'error') && (
-        <div style={{ marginBottom: '24px', padding: '16px', background: 'var(--color-warning-bg, #fffaf0)', border: '1px solid var(--color-warning, #fbd38d)', borderRadius: '8px' }}>
-          <h4 style={{ margin: '0 0 8px 0', color: 'var(--color-warning-text, #c05621)' }}>Target Execution Notice</h4>
-          <ul style={{ margin: 0, paddingLeft: '20px' }}>
+        <div className="card" style={{ marginBottom: '1.5rem', background: 'var(--color-surface-subtle)' }}>
+          <h4 style={{ margin: '0 0 0.5rem 0', color: '#c05621' }}>Target Execution Notice</h4>
+          <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
             {resultsList.filter((r) => r.status === 'error').map((errRes, i) => (
-              <li key={i} style={{ fontSize: '14px', color: 'var(--color-text-secondary, #4a5568)' }}>
+              <li key={i} style={{ fontSize: 'var(--font-size-body-sm)', color: 'var(--color-text-secondary)' }}>
                 <strong>{errRes.target}:</strong> {errRes.error}
               </li>
             ))}
@@ -193,10 +193,10 @@ export function AutomatedResultsStep({ onNavigateNext }) {
         </div>
       )}
 
-      <div className="violations-container">
+      <div>
         {filteredViolations.length === 0 ? (
-          <div style={{ padding: '32px', textAlign: 'center', background: 'var(--color-surface, #fff)', border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px' }}>
-            <p style={{ margin: 0, color: 'var(--color-text-secondary, #718096)' }}>No accessibility violations match your filters.</p>
+          <div className="card" style={{ textAlign: 'center' }}>
+            <p style={{ margin: 0, color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)' }}>No accessibility violations match your filters.</p>
           </div>
         ) : (
           filteredViolations.map((v, index) => (
@@ -205,10 +205,10 @@ export function AutomatedResultsStep({ onNavigateNext }) {
         )}
       </div>
 
-      <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'flex-end' }}>
         <button
           onClick={handleProceedToHybrid}
-          style={{ padding: '12px 24px', background: 'var(--color-primary, #3182ce)', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '16px', fontWeight: '600', cursor: 'pointer' }}
+          className="btn-primary"
         >
           Proceed to Hybrid Analysis &rarr;
         </button>

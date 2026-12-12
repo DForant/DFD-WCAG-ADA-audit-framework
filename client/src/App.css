@@ -1,0 +1,18 @@
+.audit-layout {
+  font-family: var(--font-family-body);
+  background-color: var(--color-surface-page);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-header {
+  background-color: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.pill-stepper-container {
+  background-color: var(--color-surface-subtle) !important;
+  border-bottom: 1px solid var(--color-border-subtle) !important;
+}

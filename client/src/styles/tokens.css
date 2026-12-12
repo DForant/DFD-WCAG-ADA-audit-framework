@@ -1,26 +1,169 @@
 :root {
-  /* Primitives */
-  --color-white: #ffffff;
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f3f4f6;
-  --color-gray-800: #1f2937;
-  --color-gray-900: #111827;
-  --color-blue-600: #2563eb;
-  --font-family-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* DFD Primitives */
+  --dfd-primitive-gold-1: #fbf6e2;
+  --dfd-primitive-gold-2: #f2e1a3;
+  --dfd-primitive-gold-3: #d4af37;
+  --dfd-primitive-gold-4: #aa8c2c;
+  --dfd-primitive-gold-5: #554616;
 
-  /* Interims */
-  --surface-base: var(--color-gray-50);
-  --surface-card: var(--color-white);
-  --text-primary: var(--color-gray-900);
-  --text-muted: var(--color-gray-800);
-  --action-primary: var(--color-blue-600);
+  --dfd-primitive-graphite-1: #7888a8;
+  --dfd-primitive-graphite-2: #3c4454;
+  --dfd-primitive-graphite-3: #1e222a;
+  --dfd-primitive-graphite-4: #121419;
+  --dfd-primitive-graphite-5: #090a0d;
 
-  /* Semantics */
-  --bg-app: var(--surface-base);
-  --bg-card: var(--surface-card);
-  --color-text: var(--text-primary);
-  --color-muted: var(--text-muted);
-  --color-primary: var(--action-primary);
-  --font-primary: var(--font-family-sans);
+  --dfd-primitive-steel-1: #c6e0ff;
+  --dfd-primitive-steel-2: #8ebdf0;
+  --dfd-primitive-steel-3: #4a90e2;
+  --dfd-primitive-steel-4: #2a52be;
+  --dfd-primitive-steel-5: #152960;
 
+  --dfd-primitive-cream-1: #ffffff;
+  --dfd-primitive-cream-2: #fbf9f6;
+  --dfd-primitive-cream-3: #f7f5f0;
+  --dfd-primitive-cream-4: #dfddd8;
+  --dfd-primitive-cream-5: #9f9e99;
+
+  --dfd-primitive-obsidian-1: #666666;
+  --dfd-primitive-obsidian-2: #333333;
+  --dfd-primitive-obsidian-3: #111111;
+  --dfd-primitive-obsidian-4: #080808;
+  --dfd-primitive-obsidian-5: #000000;
+
+  /* DFD Interims & Semantics (Light Mode Default 2074:0) */
+  --color-brand-primary: var(--dfd-primitive-gold-3);
+  --color-brand-primary-hover: var(--dfd-primitive-gold-4);
+  --color-brand-accent: var(--dfd-primitive-steel-3);
+  --color-brand-bg-page: var(--dfd-primitive-cream-3);
+  --color-brand-bg-surface: var(--dfd-primitive-cream-1);
+  --color-brand-bg-subtle: var(--dfd-primitive-cream-4);
+  --color-brand-text-primary: var(--dfd-primitive-obsidian-5);
+  --color-brand-text-secondary: var(--dfd-primitive-obsidian-2);
+  --color-brand-text-inverse: var(--dfd-primitive-obsidian-3);
+  --color-brand-border-subtle: var(--dfd-primitive-cream-4);
+  --color-brand-border-focus: var(--dfd-primitive-steel-3);
+
+  --color-surface-page: var(--color-brand-bg-page);
+  --color-surface-card: var(--color-brand-bg-surface);
+  --color-surface-subtle: var(--color-brand-bg-subtle);
+
+  --color-action-primary: var(--color-brand-primary);
+  --color-action-primary-hover: var(--color-brand-primary-hover);
+  --color-action-accent: var(--color-brand-accent);
+
+  --color-text-primary: var(--color-brand-text-primary);
+  --color-text-secondary: var(--color-brand-text-secondary);
+  --color-text-on-primary: var(--dfd-primitive-obsidian-5);
+  --color-text-link: var(--dfd-primitive-steel-3);
+
+  --color-border-subtle: var(--color-brand-border-subtle);
+  --color-border-focus: var(--color-brand-border-focus);
+
+  /* Typography Tokens */
+  --font-family-heading: 'IBM Plex Serif', serif;
+  --font-family-body: 'IBM Plex Sans', sans-serif;
+  --font-family-code: 'IBM Plex Mono', monospace;
+
+  --font-size-display-xl: 72px;
+  --font-size-display: 64px;
+  --font-size-h1: 48px;
+  --font-size-h2: 32px;
+  --font-size-h3: 24px;
+  --font-size-h4: 20px;
+  --font-size-h5: 16px;
+  --font-size-body: 16px;
+  --font-size-body-sm: 14px;
+  --font-size-caption: 12px;
+  --font-size-micro: 10px;
+
+  --line-height-display-xl: 80px;
+  --line-height-display: 72px;
+  --line-height-h1: 56px;
+  --line-height-h2: 40px;
+  --line-height-h3: 32px;
+  --line-height-h4: 28px;
+  --line-height-body: 24px;
+  --line-height-body-sm: 20px;
+  --line-height-caption: 16px;
+  --line-height-micro: 12px;
+
+  --font-weight-display: 300;
+  --font-weight-heading: 600;
+  --font-weight-subheading: 500;
+  --font-weight-body-default: 400;
+  --font-weight-body-strong: 700;
+  --font-weight-ui-default: 500;
+  --font-weight-code: 400;
+
+  --letter-spacing-display-xl: -0.04em;
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-subheading: -0.01em;
+  --letter-spacing-body: 0em;
+  --letter-spacing-ui-sm: 0.01em;
+  --letter-spacing-caption: 0.02em;
+  --letter-spacing-overline: 0.04em;
+}
+
+[data-theme="dark"],
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-brand-primary: var(--dfd-primitive-gold-3);
+    --color-brand-primary-hover: var(--dfd-primitive-gold-2);
+    --color-brand-accent: var(--dfd-primitive-steel-2);
+    --color-brand-bg-page: var(--dfd-primitive-graphite-5);
+    --color-brand-bg-surface: var(--dfd-primitive-graphite-4);
+    --color-brand-bg-subtle: var(--dfd-primitive-graphite-3);
+    --color-brand-text-primary: var(--dfd-primitive-cream-1);
+    --color-brand-text-secondary: var(--dfd-primitive-graphite-1);
+    --color-brand-text-inverse: var(--dfd-primitive-obsidian-5);
+    --color-brand-border-subtle: var(--dfd-primitive-graphite-3);
+    --color-brand-border-focus: var(--dfd-primitive-steel-2);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  font-weight: var(--font-weight-body-default);
+  background-color: var(--color-surface-page);
+  color: var(--color-text-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  line-height: var(--line-height-h1);
+  font-weight: var(--font-weight-heading);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  line-height: var(--line-height-h2);
+  font-weight: var(--font-weight-heading);
+}
+
+h3 {
+  font-size: var(--font-size-h3);
+  line-height: var(--line-height-h3);
+  font-weight: var(--font-weight-heading);
+}
+
+code, pre, .mono {
+  font-family: var(--font-family-code);
+  font-weight: var(--font-weight-code);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
 }

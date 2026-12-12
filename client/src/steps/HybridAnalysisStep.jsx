@@ -83,98 +83,93 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
   }, [allEvaluated, onComplete]);
 
   return (
-    <div className="hybrid-analysis-container space-y-6 max-w-5xl mx-auto p-6">
-      <div className="bg-white shadow rounded-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">Hybrid Analysis & Semi-Automated Checklist</h2>
-        <p className="text-gray-600 mb-6">
-          Evaluate semi-automated WCAG 2.1 AA criteria that require human judgment alongside automated scanning results. Record your findings, assign statuses, and provide notes for remediation.
-        </p>
+    <div className="card" style={{ maxWidth: '1000px', margin: '0 auto' }}>
+      <h2 style={{ fontSize: 'var(--font-size-h2)', marginBottom: '0.5rem' }}>Hybrid Analysis & Semi-Automated Checklist</h2>
+      <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
+        Evaluate semi-automated WCAG 2.1 AA criteria that require human judgment alongside automated scanning results. Record your findings, assign statuses, and provide notes for remediation.
+      </p>
 
-        <div className="space-y-6">
-          {HYBRID_CRITERIA.map(criterion => {
-            const item = evaluations[criterion.id] || { status: '', notes: '', targetUrl: scanTarget || '' };
-            return (
-              <div key={criterion.id} className="border border-gray-200 rounded-lg p-5 bg-gray-50">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
-                  <div>
-                    <span className="inline-block px-2.5 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800 mr-2">
-                      WCAG {criterion.wcag}
-                    </span>
-                    <h3 className="text-lg font-semibold text-gray-900 inline-block">{criterion.title}</h3>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-medium text-gray-500">Status:</label>
-                    <select
-                      value={item.status}
-                      onChange={(e) => handleStatusChange(criterion.id, e.target.value)}
-                      className="border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="">-- Select Status --</option>
-                      <option value="Pass">Pass</option>
-                      <option value="Fail">Fail</option>
-                      <option value="Needs Review">Needs Review</option>
-                      <option value="N/A">N/A</option>
-                    </select>
-                  </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        {HYBRID_CRITERIA.map(criterion => {
+          const item = evaluations[criterion.id] || { status: '', notes: '', targetUrl: scanTarget || '' };
+          return (
+            <div key={criterion.id} className="card" style={{ background: 'var(--color-surface-subtle)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', md: { flexDirection: 'row' }, justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <span style={{ display: 'inline-block', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', backgroundColor: 'var(--color-surface-card)', color: 'var(--color-action-accent)', marginRight: '0.5rem', border: '1px solid var(--color-border-subtle)' }}>
+                    WCAG {criterion.wcag}
+                  </span>
+                  <h3 style={{ fontSize: 'var(--font-size-h4)', margin: 0, display: 'inline-block' }}>{criterion.title}</h3>
                 </div>
-
-                <p className="text-sm text-gray-700 mb-2">{criterion.description}</p>
-                <div className="bg-blue-50 border-l-4 border-blue-400 p-3 mb-4 text-xs text-blue-900">
-                  <strong>Testing Guidance:</strong> {criterion.guidance}
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Target URL / Selector Reference</label>
-                    <input
-                      type="text"
-                      value={item.targetUrl}
-                      onChange={(e) => handleTargetUrlChange(criterion.id, e.target.value)}
-                      placeholder="e.g., https://example.com/checkout"
-                      className="w-full border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">Auditor Notes & Observations</label>
-                    <input
-                      type="text"
-                      value={item.notes}
-                      onChange={(e) => handleNotesChange(criterion.id, e.target.value)}
-                      placeholder="Enter observations or remediation notes..."
-                      className="w-full border border-gray-300 rounded-md px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <label style={{ fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)' }}>Status:</label>
+                  <select
+                    value={item.status}
+                    onChange={(e) => handleStatusChange(criterion.id, e.target.value)}
+                    style={{ border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                  >
+                    <option value="">-- Select Status --</option>
+                    <option value="Pass">Pass</option>
+                    <option value="Fail">Fail</option>
+                    <option value="Needs Review">Needs Review</option>
+                    <option value="N/A">N/A</option>
+                  </select>
                 </div>
               </div>
-            );
-          })}
-        </div>
 
-        <div className="mt-8 flex items-center justify-between border-t border-gray-200 pt-6">
-          <div className="text-sm">
-            {allEvaluated ? (
-              <span className="text-green-600 font-medium">
-                ✓ All hybrid heuristic items evaluated. Ready to proceed to manual testing.
-              </span>
-            ) : (
-              <span className="text-amber-600 font-medium">
-                ⚠ Please assign a status to all hybrid criteria items to enable progression.
-              </span>
-            )}
-          </div>
-          <button
-            type="button"
-            disabled={!allEvaluated}
-            onClick={onNavigateNext}
-            className={`px-6 py-2.5 rounded-md text-white font-medium shadow transition-colors ${
-              allEvaluated
-                ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer'
-                : 'bg-gray-300 cursor-not-allowed'
-            }`}
-          >
-            Proceed to Manual Testing
-          </button>
+              <p style={{ fontSize: 'var(--font-size-body-sm)', color: 'var(--color-text-primary)', marginBottom: '0.75rem' }}>{criterion.description}</p>
+              <div style={{ backgroundColor: 'var(--color-surface-card)', borderLeft: '4px solid var(--color-action-accent)', padding: '0.75rem', marginBottom: '1rem', fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', borderRadius: '0 4px 4px 0' }}>
+                <strong>Testing Guidance:</strong> {criterion.guidance}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginTop: '0.75rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)', marginBottom: '0.25rem' }}>Target URL / Selector Reference</label>
+                  <input
+                    type="text"
+                    value={item.targetUrl}
+                    onChange={(e) => handleTargetUrlChange(criterion.id, e.target.value)}
+                    placeholder="e.g., https://example.com/checkout"
+                    style={{ width: '100%', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)', marginBottom: '0.25rem' }}>Auditor Notes & Observations</label>
+                  <input
+                    type="text"
+                    value={item.notes}
+                    onChange={(e) => handleNotesChange(criterion.id, e.target.value)}
+                    placeholder="Enter observations or remediation notes..."
+                    style={{ width: '100%', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ marginTop: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--color-border-subtle)', paddingTop: '1.5rem' }}>
+        <div style={{ fontSize: 'var(--font-size-body-sm)' }}>
+          {allEvaluated ? (
+            <span style={{ color: '#166534', fontWeight: 'var(--font-weight-subheading)' }}>
+              ✓ All hybrid heuristic items evaluated. Ready to proceed to manual testing.
+            </span>
+          ) : (
+            <span style={{ color: '#9a3412', fontWeight: 'var(--font-weight-subheading)' }}>
+              ⚠ Please assign a status to all hybrid criteria items to enable progression.
+            </span>
+          )}
         </div>
+        <button
+          type="button"
+          disabled={!allEvaluated}
+          onClick={onNavigateNext}
+          className={allEvaluated ? 'btn-primary' : 'btn-secondary'}
+          style={!allEvaluated ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+        >
+          Proceed to Manual Testing
+        </button>
       </div>
     </div>
   );

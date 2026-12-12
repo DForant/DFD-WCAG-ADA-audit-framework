@@ -22,8 +22,8 @@ export function PillStepper() {
   };
 
   return (
-    <div className="pill-stepper-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--surface-color, #f8fafc)', borderBottom: '1px solid var(--border-color, #e2e8f0)' }}>
-      <nav className="pill-stepper" style={{ display: 'flex', gap: '0.5rem' }} aria-label="Audit Workflow">
+    <div className="pill-stepper-container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', background: 'var(--color-surface-subtle)', borderBottom: '1px solid var(--color-border-subtle)' }}>
+      <nav className="pill-stepper" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }} aria-label="Audit Workflow">
         {STEPS.map((step) => {
           const isActive = state.activeStep === step.id;
           const isCompleted = state.activeStep > step.id;
@@ -34,20 +34,22 @@ export function PillStepper() {
           if (step.id === 3 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
           if (step.id === 4 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
 
-          let backgroundColor = 'var(--pill-inactive-bg, #e2e8f0)';
-          let textColor = 'var(--pill-inactive-text, #475569)';
-          let borderColor = 'transparent';
+          let backgroundColor = 'var(--color-surface-subtle)';
+          let textColor = 'var(--color-text-secondary)';
+          let borderColor = 'var(--color-border-subtle)';
 
           if (isDisabled) {
-            backgroundColor = 'var(--pill-disabled-bg, #f1f5f9)';
-            textColor = 'var(--pill-disabled-text, #94a3b8)';
+            backgroundColor = 'var(--color-surface-subtle)';
+            textColor = 'var(--color-text-secondary)';
+            borderColor = 'transparent';
           } else if (isActive) {
-            backgroundColor = 'var(--pill-active-bg, #2563eb)';
-            textColor = 'var(--pill-active-text, #ffffff)';
+            backgroundColor = 'var(--color-action-primary)';
+            textColor = 'var(--color-text-on-primary)';
+            borderColor = 'var(--color-action-primary)';
           } else if (isCompleted) {
-            backgroundColor = 'var(--pill-completed-bg, #dcfce7)';
-            textColor = 'var(--pill-completed-text, #166534)';
-            borderColor = 'var(--pill-completed-border, #bbf7d0)';
+            backgroundColor = 'var(--color-surface-card)';
+            textColor = 'var(--color-text-primary)';
+            borderColor = 'var(--color-border-subtle)';
           }
 
           return (
@@ -62,10 +64,11 @@ export function PillStepper() {
                 border: `1px solid ${borderColor}`,
                 backgroundColor,
                 color: textColor,
-                fontWeight: isActive ? '600' : '500',
+                fontFamily: 'var(--font-family-body)',
+                fontWeight: isActive ? 'var(--font-weight-heading)' : 'var(--font-weight-ui-default)',
                 cursor: isDisabled ? 'not-allowed' : 'pointer',
-                fontSize: '0.875rem',
-                opacity: isDisabled ? 0.6 : 1,
+                fontSize: 'var(--font-size-body-sm)',
+                opacity: isDisabled ? 0.5 : 1,
                 transition: 'all 0.2s ease'
               }}
             >
@@ -78,13 +81,14 @@ export function PillStepper() {
         onClick={resetAudit}
         style={{
           padding: '0.5rem 1rem',
-          borderRadius: '0.375rem',
-          border: '1px solid var(--danger-border, #fca5a5)',
-          backgroundColor: 'var(--danger-bg, #fee2e2)',
-          color: 'var(--danger-text, #991b1b)',
-          fontWeight: '500',
+          borderRadius: '6px',
+          border: '1px solid var(--color-border-subtle)',
+          backgroundColor: 'var(--color-surface-card)',
+          color: 'var(--color-text-primary)',
+          fontFamily: 'var(--font-family-body)',
+          fontWeight: 'var(--font-weight-ui-default)',
           cursor: 'pointer',
-          fontSize: '0.875rem'
+          fontSize: 'var(--font-size-body-sm)'
         }}
       >
         Reset Audit

@@ -6,6 +6,7 @@ import AutomatedResultsStep from '../steps/AutomatedResultsStep';
 import HybridAnalysisStep from '../steps/HybridAnalysisStep';
 import RemediationReportStep from '../steps/RemediationReportStep';
 import DashboardStep from '../steps/DashboardStep';
+import '../App.css';
 
 export default function AuditLayout() {
   const { state, dispatch, setHybridUnlocked, setHybridComplete } = useAudit();
@@ -42,17 +43,17 @@ export default function AuditLayout() {
   };
 
   return (
-    <div className="audit-layout min-h-screen bg-gray-100 flex flex-col">
-      <header className="audit-header bg-white shadow border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900">WCAG / ADA Compliance Audit</h1>
-          <span className="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full font-medium">
+    <div className="audit-layout">
+      <header className="audit-header shadow">
+        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1rem 1.5rem', display: 'flex', alignItems: 'center', justifyContent: 'between' }}>
+          <h1 style={{ fontSize: 'var(--font-size-h4)', fontWeight: 'var(--font-weight-heading)', margin: 0, color: 'var(--color-text-primary)' }}>WCAG / ADA Compliance Audit</h1>
+          <span style={{ fontSize: 'var(--font-size-caption)', backgroundColor: 'var(--color-surface-subtle)', color: 'var(--color-text-secondary)', padding: '0.25rem 0.75rem', borderRadius: '9999px', fontWeight: 'var(--font-weight-ui-default)' }}>
             Phase 4 Workflow
           </span>
         </div>
         <PillStepper />
       </header>
-      <main className="audit-content flex-1 max-w-7xl w-full mx-auto p-6">
+      <main style={{ flex: 1, maxWidth: '1280px', width: '100%', margin: '0 auto', padding: '1.5rem' }}>
         {renderStepContent()}
       </main>
     </div>
