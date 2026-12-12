@@ -10,6 +10,7 @@ const DEFAULT_STATE = {
   auditResults: null,
   scanError: null,
   automatedCompleted: false,
+  hybridUnlocked: false,
   hybridComplete: false
 };
 
@@ -22,8 +23,8 @@ function loadInitialState() {
         ...DEFAULT_STATE,
         ...parsed,
         scanStatus: parsed.scanStatus === 'loading' ? 'idle' : parsed.scanStatus,
-        // Ensure automatedCompleted is preserved or derived from auditResults
-        automatedCompleted: parsed.automatedCompleted || (parsed.auditResults != null)
+        automatedCompleted: parsed.automatedCompleted || (parsed.auditResults != null),
+        hybridUnlocked: parsed.hybridUnlocked || false
       };
     }
   } catch {
@@ -44,9 +45,8 @@ export function AuditProvider({ children }) {
   }, [state]);
 
   const setActiveStep = (step) => {
-    // Gate step navigation strictly according to progression rules
     if (step === 1 && (!state.automatedCompleted || !state.targets || state.targets.length === 0)) return;
-    if (step === 2 && !state.automatedCompleted) return;
+    if (step === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
     if (step === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
     if (step === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
     
@@ -59,8 +59,8 @@ export function AuditProvider({ children }) {
       return { 
         ...prev, 
         targets: [...prev.targets, newTarget],
-        // Reset downstream completion flags when targets change
         automatedCompleted: false,
+        hybridUnlocked: false,
         auditResults: null,
         scanStatus: 'idle',
         hybridComplete: false
@@ -74,8 +74,8 @@ export function AuditProvider({ children }) {
       return { 
         ...prev, 
         targets: prev.targets.filter((_, i) => i !== index),
-        // Reset downstream completion flags when targets change
         automatedCompleted: false,
+        hybridUnlocked: false,
         auditResults: null,
         scanStatus: 'idle',
         hybridComplete: false
@@ -85,6 +85,10 @@ export function AuditProvider({ children }) {
 
   const setAutomatedCompleted = (isComplete) => {
     setState((prev) => ({ ...prev, automatedCompleted: isComplete }));
+  };
+
+  const setHybridUnlocked = (isUnlocked) => {
+    setState((prev) => ({ ...prev, hybridUnlocked: isUnlocked }));
   };
 
   const setHybridComplete = (isComplete) => {
@@ -108,6 +112,9 @@ export function AuditProvider({ children }) {
       case 'SET_AUTOMATED_COMPLETED':
         setAutomatedCompleted(action.payload);
         break;
+      case 'SET_HYBRID_UNLOCKED':
+        setHybridUnlocked(action.payload);
+        break;
       case 'SET_HYBRID_COMPLETE':
         setHybridComplete(action.payload);
         break;
@@ -124,6 +131,7 @@ export function AuditProvider({ children }) {
       scanStatus: 'loading',
       scanError: null,
       automatedCompleted: false,
+      hybridUnlocked: false,
       auditResults: null
     }));
 
@@ -146,6 +154,7 @@ export function AuditProvider({ children }) {
         auditResults: data,
         scanStatus: 'complete',
         automatedCompleted: true,
+        hybridUnlocked: false,
         activeStep: 1
       }));
     } catch (err) {
@@ -153,7 +162,8 @@ export function AuditProvider({ children }) {
         ...prev,
         scanError: err.message,
         scanStatus: 'error',
-        automatedCompleted: false
+        automatedCompleted: false,
+        hybridUnlocked: false
       }));
     }
   };
@@ -171,11 +181,13 @@ export function AuditProvider({ children }) {
         results: state.auditResults,
         scanError: state.scanError,
         automatedCompleted: state.automatedCompleted,
+        hybridUnlocked: state.hybridUnlocked,
         hybridComplete: state.hybridComplete,
         addTarget,
         removeTarget,
         setActiveStep,
         setAutomatedCompleted,
+        setHybridUnlocked,
         setHybridComplete,
         startScan
       }}

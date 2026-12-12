@@ -9,7 +9,8 @@ export function AutomatedResultsStep({ onNavigateNext }) {
     auditResults,
     scanError,
     startScan,
-    setActiveStep
+    setActiveStep,
+    setHybridUnlocked
   } = useAudit();
 
   const [selectedSeverity, setSelectedSeverity] = useState('all');
@@ -106,6 +107,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   const targetUrls = Array.from(new Set(resultsList.map((r) => r.target || r.url).filter(Boolean)));
 
   const handleProceedToHybrid = () => {
+    setHybridUnlocked(true);
     if (onNavigateNext) {
       onNavigateNext();
     } else {

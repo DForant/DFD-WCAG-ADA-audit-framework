@@ -8,9 +8,12 @@ import RemediationReportStep from '../steps/RemediationReportStep';
 import DashboardStep from '../steps/DashboardStep';
 
 export default function AuditLayout() {
-  const { state, dispatch, setHybridComplete } = useAudit();
+  const { state, dispatch, setHybridUnlocked, setHybridComplete } = useAudit();
 
   const handleNavigateNext = () => {
+    if (state.activeStep === 1) {
+      setHybridUnlocked(true);
+    }
     const nextStep = Math.min(state.activeStep + 1, 4);
     dispatch({ type: 'SET_ACTIVE_STEP', payload: nextStep });
   };

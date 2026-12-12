@@ -13,14 +13,8 @@ export function PillStepper() {
   const { state, dispatch, resetAudit } = useAudit();
 
   const handleStepClick = (stepId) => {
-    // Gate step navigation strictly:
-    // Step 0 (Target Setup): always allowed
-    // Step 1 (Automated Audit): allowed if automatedCompleted (scan finished successfully)
-    // Step 2 (Hybrid Analysis): allowed if automatedCompleted
-    // Step 3 (Manual Testing): allowed if automatedCompleted && state.hybridComplete
-    // Step 4 (Report Export): allowed if automatedCompleted && state.hybridComplete
     if (stepId === 1 && !state.automatedCompleted) return;
-    if (stepId === 2 && !state.automatedCompleted) return;
+    if (stepId === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
     if (stepId === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
     if (stepId === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
     
@@ -36,7 +30,7 @@ export function PillStepper() {
 
           let isDisabled = false;
           if (step.id === 1 && !state.automatedCompleted) isDisabled = true;
-          if (step.id === 2 && !state.automatedCompleted) isDisabled = true;
+          if (step.id === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) isDisabled = true;
           if (step.id === 3 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
           if (step.id === 4 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
 
