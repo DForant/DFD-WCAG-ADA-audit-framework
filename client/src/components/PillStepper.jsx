@@ -13,16 +13,17 @@ export function PillStepper() {
   const { state, dispatch, resetAudit } = useAudit();
 
   const handleStepClick = (stepId) => {
-    // Gate step navigation sequentially:
+    // Gate step navigation strictly:
     // Step 0 (Target Setup): always allowed
-    // Step 1 (Automated Audit): allowed if targets exist
-    // Step 2 (Hybrid Analysis): allowed if scanStatus === 'complete'
-    // Step 3 (Manual Testing): allowed if scanStatus === 'complete' && state.hybridComplete
-    // Step 4 (Report Export): allowed if scanStatus === 'complete' && state.hybridComplete
-    if (stepId === 1 && (!state.targets || state.targets.length === 0)) return;
-    if (stepId === 2 && state.scanStatus !== 'complete') return;
-    if (stepId === 3 && (state.scanStatus !== 'complete' || !state.hybridComplete)) return;
-    if (stepId === 4 && (state.scanStatus !== 'complete' || !state.hybridComplete)) return;
+    // Step 1 (Automated Audit): allowed if automatedCompleted (scan finished successfully)
+    // Step 2 (Hybrid Analysis): allowed if automatedCompleted
+    // Step 3 (Manual Testing): allowed if automatedCompleted && state.hybridComplete
+    // Step 4 (Report Export): allowed if automatedCompleted && state.hybridComplete
+    if (stepId === 1 && !state.automatedCompleted) return;
+    if (stepId === 2 && !state.automatedCompleted) return;
+    if (stepId === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
+    if (stepId === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
+    
     dispatch({ type: 'SET_ACTIVE_STEP', payload: stepId });
   };
 
@@ -34,10 +35,10 @@ export function PillStepper() {
           const isCompleted = state.activeStep > step.id;
 
           let isDisabled = false;
-          if (step.id === 1 && (!state.targets || state.targets.length === 0)) isDisabled = true;
-          if (step.id === 2 && state.scanStatus !== 'complete') isDisabled = true;
-          if (step.id === 3 && (state.scanStatus !== 'complete' || !state.hybridComplete)) isDisabled = true;
-          if (step.id === 4 && (state.scanStatus !== 'complete' || !state.hybridComplete)) isDisabled = true;
+          if (step.id === 1 && !state.automatedCompleted) isDisabled = true;
+          if (step.id === 2 && !state.automatedCompleted) isDisabled = true;
+          if (step.id === 3 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
+          if (step.id === 4 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
 
           let backgroundColor = 'var(--pill-inactive-bg, #e2e8f0)';
           let textColor = 'var(--pill-inactive-text, #475569)';

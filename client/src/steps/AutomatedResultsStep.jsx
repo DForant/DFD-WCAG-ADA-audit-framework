@@ -1,8 +1,8 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import ViolationCard from '../components/ViolationCard.jsx';
 
-export function AutomatedResultsStep() {
+export function AutomatedResultsStep({ onNavigateNext }) {
   const {
     targets,
     scanStatus,
@@ -105,6 +105,14 @@ export function AutomatedResultsStep() {
 
   const targetUrls = Array.from(new Set(resultsList.map((r) => r.target || r.url).filter(Boolean)));
 
+  const handleProceedToHybrid = () => {
+    if (onNavigateNext) {
+      onNavigateNext();
+    } else {
+      setActiveStep(2);
+    }
+  };
+
   return (
     <div className="automated-results-step" style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto' }}>
       <h2>Automated Execution & Results</h2>
@@ -197,7 +205,7 @@ export function AutomatedResultsStep() {
 
       <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'flex-end' }}>
         <button
-          onClick={() => setActiveStep(2)}
+          onClick={handleProceedToHybrid}
           style={{ padding: '12px 24px', background: 'var(--color-primary, #3182ce)', color: '#fff', border: 'none', borderRadius: '6px', fontSize: '16px', fontWeight: '600', cursor: 'pointer' }}
         >
           Proceed to Hybrid Analysis &rarr;

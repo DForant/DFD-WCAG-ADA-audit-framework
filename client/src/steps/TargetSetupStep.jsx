@@ -3,7 +3,7 @@ import { useAudit } from '../context/AuditContext.jsx';
 import { validateTarget } from '../utils/validateTarget.js';
 
 export default function TargetSetupStep() {
-  const { targets, addTarget, removeTarget, startScan, scanStatus } = useAudit();
+  const { targets, addTarget, removeTarget, startScan, scanStatus, automatedCompleted, setActiveStep } = useAudit();
   const [inputValue, setInputValue] = useState('');
   const [inlineError, setInlineError] = useState('');
 
@@ -77,7 +77,7 @@ export default function TargetSetupStep() {
         )}
       </div>
 
-      <div className="step-actions">
+      <div className="step-actions" style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
         <button
           type="button"
           className="btn-primary"
@@ -86,6 +86,24 @@ export default function TargetSetupStep() {
         >
           {scanStatus === 'loading' ? 'Running Scan...' : 'Start Audit'}
         </button>
+
+        {automatedCompleted && (
+          <button
+            type="button"
+            onClick={() => setActiveStep(1)}
+            style={{
+              padding: '0.625rem 1.25rem',
+              background: '#10b981',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '0.375rem',
+              fontWeight: '600',
+              cursor: 'pointer'
+            }}
+          >
+            View Automated Results &rarr;
+          </button>
+        )}
       </div>
     </div>
   );
