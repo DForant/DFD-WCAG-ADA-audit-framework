@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import { validateTarget } from '../utils/validateTarget.js';
+import './TargetSetupStep.css';
 
 export default function TargetSetupStep() {
   const { targets, addTarget, removeTarget, startScan, scanStatus, automatedCompleted, setActiveStep } = useAudit();
@@ -26,14 +27,14 @@ export default function TargetSetupStep() {
   };
 
   return (
-    <div className="card" style={{ maxWidth: '800px', margin: '0 auto' }}>
-      <h2 style={{ fontSize: 'var(--font-size-h3)', marginBottom: '0.5rem' }}>1. Target Setup</h2>
-      <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>Add URLs or local file paths to audit for WCAG and ADA compliance.</p>
+    <div className="card target-setup-container">
+      <h2 className="target-setup-title">1. Target Setup</h2>
+      <p className="target-setup-desc">Add URLs or local file paths to audit for WCAG and ADA compliance.</p>
 
-      <form onSubmit={handleAdd} style={{ marginBottom: '1.5rem' }}>
+      <form onSubmit={handleAdd} className="target-form">
         <div>
-          <label htmlFor="target-input" style={{ display: 'block', fontSize: 'var(--font-size-body-sm)', fontWeight: 'var(--font-weight-subheading)', marginBottom: '0.5rem' }}>Target URL or File Path</label>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <label htmlFor="target-input" className="target-label">Target URL or File Path</label>
+          <div className="target-input-row">
             <input
               id="target-input"
               type="text"
@@ -41,44 +42,35 @@ export default function TargetSetupStep() {
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="https://example.com or tests/unit/index.html"
               disabled={scanStatus === 'loading'}
-              style={{
-                flex: 1,
-                padding: '0.75rem',
-                borderRadius: '6px',
-                border: '1px solid var(--color-border-subtle)',
-                backgroundColor: 'var(--color-surface-subtle)',
-                color: 'var(--color-text-primary)',
-                fontFamily: 'var(--font-family-body)',
-                fontSize: 'var(--font-size-body)'
-              }}
+              className="target-input"
             />
             <button type="submit" className="btn-secondary" disabled={scanStatus === 'loading'}>
               Add Target
             </button>
           </div>
           {inlineError && (
-            <div role="alert" style={{ marginTop: '0.5rem', color: '#dc2626', fontSize: 'var(--font-size-body-sm)' }}>
+            <div role="alert" className="target-inline-error">
               {inlineError}
             </div>
           )}
         </div>
       </form>
 
-      <div style={{ marginBottom: '2rem' }}>
-        <h3 style={{ fontSize: 'var(--font-size-h4)', marginBottom: '1rem' }}>Configured Targets ({targets.length})</h3>
+      <div className="target-list-section">
+        <h3 className="target-list-title">Configured Targets ({targets.length})</h3>
         {targets.length === 0 ? (
-          <p style={{ color: 'var(--color-text-secondary)', fontStyle: 'italic', fontSize: 'var(--font-size-body-sm)' }}>No targets configured yet. Please add at least one target.</p>
+          <p className="target-empty-text">No targets configured yet. Please add at least one target.</p>
         ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+          <ul className="target-list">
             {targets.map((t, idx) => (
-              <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 1rem', background: 'var(--color-surface-subtle)', borderRadius: '6px', border: '1px solid var(--color-border-subtle)' }}>
-                <span style={{ fontFamily: 'var(--font-family-code)', fontSize: 'var(--font-size-body-sm)', color: 'var(--color-text-primary)' }} title={t}>{t}</span>
+              <li key={idx} className="target-list-item">
+                <span className="target-item-text" title={t}>{t}</span>
                 <button
                   type="button"
                   aria-label={`Remove ${t}`}
                   onClick={() => removeTarget(idx)}
                   disabled={scanStatus === 'loading'}
-                  style={{ background: 'transparent', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: 'var(--font-size-body-sm)', fontWeight: 'var(--font-weight-ui-default)' }}
+                  className="target-remove-btn"
                 >
                   Remove
                 </button>
@@ -88,7 +80,7 @@ export default function TargetSetupStep() {
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+      <div className="target-actions-row">
         <button
           type="button"
           className="btn-primary"
@@ -102,16 +94,7 @@ export default function TargetSetupStep() {
           <button
             type="button"
             onClick={() => setActiveStep(1)}
-            style={{
-              padding: '0.75rem 1.5rem',
-              background: 'var(--color-action-accent)',
-              color: '#ffffff',
-              border: 'none',
-              borderRadius: '6px',
-              fontFamily: 'var(--font-family-body)',
-              fontWeight: 'var(--font-weight-ui-default)',
-              cursor: 'pointer'
-            }}
+            className="target-view-results-btn"
           >
             View Automated Results &rarr;
           </button>

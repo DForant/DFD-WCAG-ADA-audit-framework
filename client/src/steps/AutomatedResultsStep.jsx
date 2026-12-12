@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import ViolationCard from '../components/ViolationCard.jsx';
+import './AutomatedResultsStep.css';
 
 export function AutomatedResultsStep({ onNavigateNext }) {
   const {
@@ -18,23 +19,22 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
   if (scanStatus === 'loading') {
     return (
-      <div role="status" aria-live="polite" className="card" style={{ textAlign: 'center', padding: '3rem' }}>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-        <h3 style={{ fontFamily: 'var(--font-family-heading)', fontSize: 'var(--font-size-h3)', marginBottom: '0.5rem' }}>Running Automated Accessibility Audit...</h3>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)' }}>
+      <div role="status" aria-live="polite" className="card automated-spinner-container">
+        <h3 className="automated-spinner-title">Running Automated Accessibility Audit...</h3>
+        <p className="automated-spinner-subtitle">
           Auditing target(s): {targets.join(', ')}
         </p>
-        <div className="spinner" style={{ margin: '2rem auto', width: '40px', height: '40px', border: '4px solid var(--color-border-subtle)', borderTop: '4px solid var(--color-action-primary)', borderRadius: '50%', animation: 'spin 1s linear infinite' }} />
+        <div className="spinner automated-spinner" />
       </div>
     );
   }
 
   if (scanStatus === 'error') {
     return (
-      <div role="alert" className="card" style={{ borderColor: '#fca5a5', background: 'var(--color-surface-subtle)' }}>
-        <h3 style={{ color: '#991b1b', fontSize: 'var(--font-size-h3)' }}>Scan Execution Error</h3>
-        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-body-sm)' }}>{scanError || 'Failed to execute automated scan.'}</p>
-        <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+      <div role="alert" className="card automated-error-card">
+        <h3 className="automated-error-title">Scan Execution Error</h3>
+        <p className="automated-error-text">{scanError || 'Failed to execute automated scan.'}</p>
+        <div className="automated-error-actions">
           <button onClick={startScan} className="btn-primary">
             Retry Scan
           </button>
@@ -48,9 +48,9 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
   if (!auditResults) {
     return (
-      <div className="card" style={{ textAlign: 'center', maxWidth: '600px', margin: '2rem auto' }}>
-        <h3 style={{ fontSize: 'var(--font-size-h3)', marginBottom: '0.5rem' }}>No Automated Scan Results Yet</h3>
-        <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
+      <div className="card automated-empty-card">
+        <h3 className="automated-empty-title">No Automated Scan Results Yet</h3>
+        <p className="automated-empty-text">
           Configure your audit targets and start a scan to view automated WCAG/ADA violations.
         </p>
         <button
@@ -122,37 +122,37 @@ export function AutomatedResultsStep({ onNavigateNext }) {
         Review accessibility violations detected across audited targets categorized by severity and WCAG standards.
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
-          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#dc2626' }}>{totalCritical}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Critical</div>
+      <div className="automated-summary-grid">
+        <div className="card automated-summary-card">
+          <div className="automated-summary-val-critical">{totalCritical}</div>
+          <div className="automated-summary-label">Critical</div>
         </div>
-        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
-          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#d97706' }}>{totalSerious}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Serious</div>
+        <div className="card automated-summary-card">
+          <div className="automated-summary-val-serious">{totalSerious}</div>
+          <div className="automated-summary-label">Serious</div>
         </div>
-        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
-          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: '#ca8a04' }}>{totalModerate}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Moderate</div>
+        <div className="card automated-summary-card">
+          <div className="automated-summary-val-moderate">{totalModerate}</div>
+          <div className="automated-summary-label">Moderate</div>
         </div>
-        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
-          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: 'var(--color-action-accent)' }}>{totalMinor}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Minor</div>
+        <div className="card automated-summary-card">
+          <div className="automated-summary-val-minor">{totalMinor}</div>
+          <div className="automated-summary-label">Minor</div>
         </div>
-        <div className="card" style={{ textAlign: 'center', padding: '1rem' }}>
-          <div style={{ fontSize: 'var(--font-size-h3)', fontWeight: 'var(--font-weight-heading)', color: 'var(--color-text-primary)' }}>{totalIssues}</div>
-          <div style={{ fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', fontWeight: 'var(--font-weight-subheading)' }}>Total Issues</div>
+        <div className="card automated-summary-card">
+          <div className="automated-summary-val-total">{totalIssues}</div>
+          <div className="automated-summary-label">Total Issues</div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
+      <div className="automated-filters-container">
         <div>
-          <label htmlFor="severity-filter" style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', marginBottom: '0.25rem' }}>Filter Severity:</label>
+          <label htmlFor="severity-filter" className="automated-filter-label">Filter Severity:</label>
           <select
             id="severity-filter"
             value={selectedSeverity}
             onChange={(e) => setSelectedSeverity(e.target.value)}
-            style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-surface-subtle)', color: 'var(--color-text-primary)' }}
+            className="automated-filter-select"
           >
             <option value="all">All Severities</option>
             <option value="critical">Critical</option>
@@ -164,12 +164,12 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
         {targetUrls.length > 1 && (
           <div>
-            <label htmlFor="target-filter" style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', marginBottom: '0.25rem' }}>Filter Target URL:</label>
+            <label htmlFor="target-filter" className="automated-filter-label">Filter Target URL:</label>
             <select
               id="target-filter"
               value={selectedTargetUrl}
               onChange={(e) => setSelectedTargetUrl(e.target.value)}
-              style={{ padding: '0.5rem', borderRadius: '6px', border: '1px solid var(--color-border-subtle)', background: 'var(--color-surface-subtle)', color: 'var(--color-text-primary)' }}
+              className="automated-filter-select"
             >
               <option value="all">All Target URLs</option>
               {targetUrls.map((url) => (
@@ -181,11 +181,11 @@ export function AutomatedResultsStep({ onNavigateNext }) {
       </div>
 
       {resultsList.some((r) => r.status === 'error') && (
-        <div className="card" style={{ marginBottom: '1.5rem', background: 'var(--color-surface-subtle)' }}>
-          <h4 style={{ margin: '0 0 0.5rem 0', color: '#c05621' }}>Target Execution Notice</h4>
-          <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+        <div className="card automated-error-notice">
+          <h4 className="automated-error-notice-title">Target Execution Notice</h4>
+          <ul className="automated-error-notice-list">
             {resultsList.filter((r) => r.status === 'error').map((errRes, i) => (
-              <li key={i} style={{ fontSize: 'var(--font-size-body-sm)', color: 'var(--color-text-secondary)' }}>
+              <li key={i} className="automated-error-notice-item">
                 <strong>{errRes.target}:</strong> {errRes.error}
               </li>
             ))}
@@ -195,8 +195,8 @@ export function AutomatedResultsStep({ onNavigateNext }) {
 
       <div>
         {filteredViolations.length === 0 ? (
-          <div className="card" style={{ textAlign: 'center' }}>
-            <p style={{ margin: 0, color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)' }}>No accessibility violations match your filters.</p>
+          <div className="card automated-empty-filter-card">
+            <p className="automated-empty-filter-text">No accessibility violations match your filters.</p>
           </div>
         ) : (
           filteredViolations.map((v, index) => (
@@ -205,7 +205,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
         )}
       </div>
 
-      <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'flex-end' }}>
+      <div className="automated-footer-container">
         <button
           onClick={handleProceedToHybrid}
           className="btn-primary"

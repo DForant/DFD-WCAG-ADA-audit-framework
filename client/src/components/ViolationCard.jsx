@@ -1,4 +1,5 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
+import './ViolationCard.css';
 
 function formatHtml(snippet) {
   if (!snippet) return '';
@@ -49,36 +50,24 @@ export function ViolationCard({ violation }) {
   };
 
   return (
-    <div className="violation-card" style={{ border: '1px solid var(--color-border, #e2e8f0)', borderRadius: '8px', padding: '16px', marginBottom: '16px', background: 'var(--color-surface, #ffffff)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className={`severity-badge severity-${severity}`} style={{ padding: '4px 8px', borderRadius: '4px', fontSize: '12px', fontWeight: 'bold', textTransform: 'uppercase', background: 'var(--color-badge-bg, #edf2f7)', color: 'var(--color-badge-fg, #1a202c)' }}>
+    <div className="violation-card">
+      <div className="violation-card__header">
+        <div className="violation-card__badges">
+          <span className={`violation-card__severity severity-${severity}`}>
             {severity}
           </span>
-          <span className="wcag-badge" style={{ fontSize: '14px', fontWeight: '600', color: 'var(--color-text-secondary, #4a5568)' }}>
+          <span className="violation-card__wcag">
             {wcagRef}
           </span>
-          <code style={{ fontSize: '13px', background: 'var(--color-code-bg, #f7fafc)', padding: '2px 6px', borderRadius: '4px' }}>
+          <code className="violation-card__rule-id">
             {ruleId}
           </code>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '12px', color: 'var(--color-text-muted, #718096)' }}>
+        <div className="violation-card__meta">
           {violation.targetUrl && (
             <span
-              className="target-url-badge"
+              className="violation-card__target-url"
               title={violation.targetUrl}
-              style={{
-                background: 'var(--color-bg-subtle, #f1f5f9)',
-                color: 'var(--color-text-secondary, #334155)',
-                border: '1px solid var(--color-border, #e2e8f0)',
-                padding: '2px 8px',
-                borderRadius: '4px',
-                fontFamily: 'monospace',
-                maxWidth: '320px',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
-              }}
             >
               {violation.targetUrl}
             </span>
@@ -91,47 +80,47 @@ export function ViolationCard({ violation }) {
         </div>
       </div>
 
-      <p className="violation-description" style={{ margin: '0 0 12px 0', fontSize: '15px', color: 'var(--color-text-primary, #2d3748)' }}>
+      <p className="violation-card__description">
         {description}
       </p>
 
-      <div className="remediation-section" style={{ marginBottom: '14px', background: 'var(--color-bg-subtle, #f8fafc)', padding: '12px', borderRadius: '6px' }}>
-        <h4 style={{ margin: '0 0 4px 0', fontSize: '14px', color: 'var(--color-text-primary, #1a202c)' }}>How to Fix</h4>
-        <p style={{ margin: 0, fontSize: '14px', color: 'var(--color-text-secondary, #4a5568)' }}>{remediation}</p>
+      <div className="violation-card__remediation">
+        <h4>How to Fix</h4>
+        <p>{remediation}</p>
         {primaryNode?.failureSummary && (
-          <p style={{ margin: '8px 0 0 0', fontSize: '13px', color: 'var(--color-danger, #c53030)' }}>
+          <p className="violation-card__failure-summary">
             <strong>Detected Issue:</strong> {primaryNode.failureSummary.replace(/^Fix all of the following:\s*/i, '')}
           </p>
         )}
       </div>
 
       {primaryNode && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+        <div className="violation-card__code-grid">
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <h4 style={{ margin: 0, fontSize: '13px', color: 'var(--color-danger, #c53030)' }}>Before (Current Code)</h4>
+            <div className="violation-card__code-header">
+              <h4 className="violation-card__code-title-before">Before (Current Code)</h4>
               {primarySelector && (
-                <code style={{ fontSize: '11px', color: 'var(--color-text-muted, #718096)' }}>{primarySelector}</code>
+                <code className="violation-card__selector">{primarySelector}</code>
               )}
             </div>
-            <pre style={{ margin: 0, padding: '10px', background: 'var(--color-code-block-bg, #1a202c)', color: '#feb2b2', borderRadius: '6px', overflowX: 'auto', fontSize: '12.5px', lineHeight: '1.5' }}>
+            <pre className="violation-card__pre-before">
               <code>{primaryHtml || '<!-- Node snippet unavailable -->'}</code>
             </pre>
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <h4 style={{ margin: 0, fontSize: '13px', color: 'var(--color-success, #2f855a)' }}>After (Compliant Fix)</h4>
+            <div className="violation-card__code-header">
+              <h4 className="violation-card__code-title-after">After (Compliant Fix)</h4>
               <button
                 onClick={handleCopy}
                 type="button"
                 aria-label={`Copy compliant code example for ${ruleId}`}
-                style={{ padding: '2px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--color-border, #cbd5e0)', background: 'var(--color-button-bg, #ffffff)', cursor: 'pointer' }}
+                className="violation-card__copy-btn"
               >
                 {copied ? 'Copied!' : 'Copy Fix'}
               </button>
             </div>
-            <pre style={{ margin: 0, padding: '10px', background: 'var(--color-code-block-bg, #1a202c)', color: '#68d391', borderRadius: '6px', overflowX: 'auto', fontSize: '12.5px', lineHeight: '1.5' }}>
+            <pre className="violation-card__pre-after">
               <code>{compliantExample}</code>
             </pre>
           </div>
@@ -143,23 +132,23 @@ export function ViolationCard({ violation }) {
           <button
             type="button"
             onClick={() => setShowAllNodes((prev) => !prev)}
-            style={{ background: 'none', border: 'none', padding: 0, color: 'var(--color-primary, #2563eb)', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}
+            className="violation-card__extra-toggle"
           >
             {showAllNodes ? 'Hide additional affected elements' : `Show ${extraNodes.length} more affected ${extraNodes.length === 1 ? 'element' : 'elements'}`}
           </button>
 
           {showAllNodes && (
-            <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div className="violation-card__extra-container">
               {extraNodes.map((node, idx) => {
                 const selector = node.selector || (Array.isArray(node.target) ? node.target.join(' ') : node.target);
                 return (
                   <div key={idx}>
                     {selector && (
-                      <div style={{ fontSize: '12px', color: 'var(--color-text-muted, #718096)', marginBottom: '2px' }}>
+                      <div className="violation-card__extra-selector">
                         Selector: <code>{selector}</code>
                       </div>
                     )}
-                    <pre style={{ margin: 0, padding: '8px', background: 'var(--color-code-block-bg, #1a202c)', color: '#f7fafc', borderRadius: '4px', overflowX: 'auto', fontSize: '12.5px' }}>
+                    <pre className="violation-card__extra-pre">
                       <code>{formatHtml(node.originalHtml || node.html) || '<!-- Node snippet unavailable -->'}</code>
                     </pre>
                   </div>

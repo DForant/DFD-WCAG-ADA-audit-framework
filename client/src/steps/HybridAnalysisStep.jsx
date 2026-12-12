@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import './HybridAnalysisStep.css';
 
 const HYBRID_CRITERIA = [
   {
@@ -83,30 +84,30 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
   }, [allEvaluated, onComplete]);
 
   return (
-    <div className="card" style={{ maxWidth: '1000px', margin: '0 auto' }}>
-      <h2 style={{ fontSize: 'var(--font-size-h2)', marginBottom: '0.5rem' }}>Hybrid Analysis & Semi-Automated Checklist</h2>
-      <p style={{ color: 'var(--color-text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--font-size-body-sm)' }}>
+    <div className="card hybrid-container">
+      <h2 className="hybrid-header-title">Hybrid Analysis & Semi-Automated Checklist</h2>
+      <p className="hybrid-header-desc">
         Evaluate semi-automated WCAG 2.1 AA criteria that require human judgment alongside automated scanning results. Record your findings, assign statuses, and provide notes for remediation.
       </p>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div className="hybrid-list">
         {HYBRID_CRITERIA.map(criterion => {
           const item = evaluations[criterion.id] || { status: '', notes: '', targetUrl: scanTarget || '' };
           return (
-            <div key={criterion.id} className="card" style={{ background: 'var(--color-surface-subtle)' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', md: { flexDirection: 'row' }, justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
+            <div key={criterion.id} className="card hybrid-item-card">
+              <div className="hybrid-item-header">
                 <div>
-                  <span style={{ display: 'inline-block', padding: '0.25rem 0.5rem', borderRadius: '4px', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', backgroundColor: 'var(--color-surface-card)', color: 'var(--color-action-accent)', marginRight: '0.5rem', border: '1px solid var(--color-border-subtle)' }}>
+                  <span className="hybrid-badge">
                     WCAG {criterion.wcag}
                   </span>
-                  <h3 style={{ fontSize: 'var(--font-size-h4)', margin: 0, display: 'inline-block' }}>{criterion.title}</h3>
+                  <h3 className="hybrid-item-title">{criterion.title}</h3>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <label style={{ fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)' }}>Status:</label>
+                <div className="hybrid-status-container">
+                  <label className="hybrid-status-label">Status:</label>
                   <select
                     value={item.status}
                     onChange={(e) => handleStatusChange(criterion.id, e.target.value)}
-                    style={{ border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                    className="hybrid-status-select"
                   >
                     <option value="">-- Select Status --</option>
                     <option value="Pass">Pass</option>
@@ -117,30 +118,30 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
                 </div>
               </div>
 
-              <p style={{ fontSize: 'var(--font-size-body-sm)', color: 'var(--color-text-primary)', marginBottom: '0.75rem' }}>{criterion.description}</p>
-              <div style={{ backgroundColor: 'var(--color-surface-card)', borderLeft: '4px solid var(--color-action-accent)', padding: '0.75rem', marginBottom: '1rem', fontSize: 'var(--font-size-caption)', color: 'var(--color-text-secondary)', borderRadius: '0 4px 4px 0' }}>
+              <p className="hybrid-item-desc">{criterion.description}</p>
+              <div className="hybrid-guidance-box">
                 <strong>Testing Guidance:</strong> {criterion.guidance}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem', marginTop: '0.75rem' }}>
+              <div className="hybrid-inputs-grid">
                 <div>
-                  <label style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)', marginBottom: '0.25rem' }}>Target URL / Selector Reference</label>
+                  <label className="hybrid-input-label">Target URL / Selector Reference</label>
                   <input
                     type="text"
                     value={item.targetUrl}
                     onChange={(e) => handleTargetUrlChange(criterion.id, e.target.value)}
                     placeholder="e.g., https://example.com/checkout"
-                    style={{ width: '100%', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                    className="hybrid-input-field"
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: 'var(--font-size-caption)', fontWeight: 'var(--font-weight-subheading)', color: 'var(--color-text-secondary)', marginBottom: '0.25rem' }}>Auditor Notes & Observations</label>
+                  <label className="hybrid-input-label">Auditor Notes & Observations</label>
                   <input
                     type="text"
                     value={item.notes}
                     onChange={(e) => handleNotesChange(criterion.id, e.target.value)}
                     placeholder="Enter observations or remediation notes..."
-                    style={{ width: '100%', border: '1px solid var(--color-border-subtle)', borderRadius: '6px', padding: '0.5rem', fontSize: 'var(--font-size-body-sm)', background: 'var(--color-surface-card)', color: 'var(--color-text-primary)' }}
+                    className="hybrid-input-field"
                   />
                 </div>
               </div>
@@ -149,14 +150,14 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
         })}
       </div>
 
-      <div style={{ marginTop: '2rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--color-border-subtle)', paddingTop: '1.5rem' }}>
-        <div style={{ fontSize: 'var(--font-size-body-sm)' }}>
+      <div className="hybrid-footer">
+        <div>
           {allEvaluated ? (
-            <span style={{ color: '#166534', fontWeight: 'var(--font-weight-subheading)' }}>
+            <span className="hybrid-footer-status-pass">
               ✓ All hybrid heuristic items evaluated. Ready to proceed to manual testing.
             </span>
           ) : (
-            <span style={{ color: '#9a3412', fontWeight: 'var(--font-weight-subheading)' }}>
+            <span className="hybrid-footer-status-warn">
               ⚠ Please assign a status to all hybrid criteria items to enable progression.
             </span>
           )}
@@ -165,8 +166,7 @@ export default function HybridAnalysisStep({ scanTarget, onComplete, onNavigateN
           type="button"
           disabled={!allEvaluated}
           onClick={onNavigateNext}
-          className={allEvaluated ? 'btn-primary' : 'btn-secondary'}
-          style={!allEvaluated ? { opacity: 0.5, cursor: 'not-allowed' } : {}}
+          className={allEvaluated ? 'btn-primary' : 'btn-secondary hybrid-btn-disabled'}
         >
           Proceed to Manual Testing
         </button>
