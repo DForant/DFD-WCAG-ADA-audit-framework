@@ -21,6 +21,7 @@ export default function TargetSetupStep() {
 
   const handleStartScan = async () => {
     if (targets.length === 0 || scanStatus === 'loading') return;
+    setActiveStep(1);
     await startScan();
   };
 
@@ -87,7 +88,7 @@ export default function TargetSetupStep() {
           {scanStatus === 'loading' ? 'Running Scan...' : 'Start Audit'}
         </button>
 
-        {automatedCompleted && (
+        {automatedCompleted && scanStatus !== 'loading' && (
           <button
             type="button"
             onClick={() => setActiveStep(1)}
