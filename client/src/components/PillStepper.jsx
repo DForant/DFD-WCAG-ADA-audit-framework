@@ -17,7 +17,7 @@ export function PillStepper() {
     if (stepId === 1 && !state.automatedCompleted) return;
     if (stepId === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
     if (stepId === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
-    if (stepId === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
+    if (stepId === 4 && (!state.automatedCompleted || !state.manualComplete)) return;
     
     dispatch({ type: 'SET_ACTIVE_STEP', payload: stepId });
   };
@@ -33,7 +33,7 @@ export function PillStepper() {
           if (step.id === 1 && !state.automatedCompleted) isDisabled = true;
           if (step.id === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) isDisabled = true;
           if (step.id === 3 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
-          if (step.id === 4 && (!state.automatedCompleted || !state.hybridComplete)) isDisabled = true;
+          if (step.id === 4 && (!state.automatedCompleted || !state.manualComplete)) isDisabled = true;
 
           let btnClass = 'pill-stepper-btn';
           if (isDisabled) btnClass += ' disabled';

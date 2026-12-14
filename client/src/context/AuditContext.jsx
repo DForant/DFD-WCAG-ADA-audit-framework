@@ -11,7 +11,8 @@ const DEFAULT_STATE = {
   scanError: null,
   automatedCompleted: false,
   hybridUnlocked: false,
-  hybridComplete: false
+  hybridComplete: false,
+  manualComplete: false
 };
 
 function loadInitialState() {
@@ -24,7 +25,9 @@ function loadInitialState() {
         ...parsed,
         scanStatus: parsed.scanStatus === 'loading' ? 'idle' : parsed.scanStatus,
         automatedCompleted: parsed.automatedCompleted || (parsed.auditResults != null),
-        hybridUnlocked: parsed.hybridUnlocked || false
+        hybridUnlocked: parsed.hybridUnlocked || false,
+        hybridComplete: parsed.hybridComplete || false,
+        manualComplete: parsed.manualComplete || false
       };
     }
   } catch {
@@ -48,7 +51,7 @@ export function AuditProvider({ children }) {
     if (step === 1 && (!state.automatedCompleted && state.scanStatus !== 'loading' && !state.targets?.length)) return;
     if (step === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
     if (step === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
-    if (step === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
+    if (step === 4 && (!state.automatedCompleted || !state.manualComplete)) return;
     
     setState((prev) => ({ ...prev, activeStep: step }));
   };
@@ -63,7 +66,8 @@ export function AuditProvider({ children }) {
         hybridUnlocked: false,
         auditResults: null,
         scanStatus: 'idle',
-        hybridComplete: false
+        hybridComplete: false,
+        manualComplete: false
       };
     });
   };
@@ -78,7 +82,8 @@ export function AuditProvider({ children }) {
         hybridUnlocked: false,
         auditResults: null,
         scanStatus: 'idle',
-        hybridComplete: false
+        hybridComplete: false,
+        manualComplete: false
       };
     });
   };
@@ -95,9 +100,14 @@ export function AuditProvider({ children }) {
     setState((prev) => ({ ...prev, hybridComplete: isComplete }));
   };
 
+  const setManualComplete = (isComplete) => {
+    setState((prev) => ({ ...prev, manualComplete: isComplete }));
+  };
+
   const resetAudit = () => {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem('dfd_hybrid_evaluations');
+    localStorage.removeItem('dfd_manual_testing_evaluations');
     setState(DEFAULT_STATE);
   };
 
@@ -118,6 +128,9 @@ export function AuditProvider({ children }) {
       case 'SET_HYBRID_COMPLETE':
         setHybridComplete(action.payload);
         break;
+      case 'SET_MANUAL_COMPLETE':
+        setManualComplete(action.payload);
+        break;
       default:
         break;
     }
@@ -133,7 +146,9 @@ export function AuditProvider({ children }) {
       scanError: null,
       automatedCompleted: false,
       hybridUnlocked: false,
-      auditResults: null
+      auditResults: null,
+      hybridComplete: false,
+      manualComplete: false
     }));
 
     try {
@@ -185,12 +200,14 @@ export function AuditProvider({ children }) {
         automatedCompleted: state.automatedCompleted,
         hybridUnlocked: state.hybridUnlocked,
         hybridComplete: state.hybridComplete,
+        manualComplete: state.manualComplete,
         addTarget,
         removeTarget,
         setActiveStep,
         setAutomatedCompleted,
         setHybridUnlocked,
         setHybridComplete,
+        setManualComplete,
         startScan
       }}
     >

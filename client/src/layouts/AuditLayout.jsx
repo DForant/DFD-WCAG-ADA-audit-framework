@@ -4,12 +4,13 @@ import PillStepper from '../components/PillStepper';
 import TargetSetupStep from '../steps/TargetSetupStep';
 import AutomatedResultsStep from '../steps/AutomatedResultsStep';
 import HybridAnalysisStep from '../steps/HybridAnalysisStep';
+import ManualTestingStep from '../steps/ManualTestingStep';
 import RemediationReportStep from '../steps/RemediationReportStep';
 import DashboardStep from '../steps/DashboardStep';
 import './AuditLayout.css';
 
 export default function AuditLayout() {
-  const { state, dispatch, setHybridUnlocked, setHybridComplete } = useAudit();
+  const { state, dispatch, setHybridUnlocked, setHybridComplete, setManualComplete } = useAudit();
 
   const handleNavigateNext = () => {
     if (state.activeStep === 1) {
@@ -34,8 +35,15 @@ export default function AuditLayout() {
           />
         );
       case 3:
-        return <RemediationReportStep onNavigateNext={handleNavigateNext} />;
+        return (
+          <ManualTestingStep
+            onComplete={(isComplete) => setManualComplete(isComplete)}
+            onNavigateNext={handleNavigateNext}
+          />
+        );
       case 4:
+        return <RemediationReportStep onNavigateNext={handleNavigateNext} />;
+      case 5:
         return <DashboardStep />;
       default:
         return <TargetSetupStep onNavigateNext={handleNavigateNext} />;
@@ -48,7 +56,7 @@ export default function AuditLayout() {
         <div className="audit-header__inner">
           <h1 className="audit-header__title">WCAG / ADA Compliance Audit</h1>
           <span className="audit-header__badge">
-            Phase 4 Workflow
+            Phase 5 Workflow
           </span>
         </div>
         <PillStepper />
