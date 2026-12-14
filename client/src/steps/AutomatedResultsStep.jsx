@@ -64,6 +64,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   }
 
   const resultsList = auditResults?.results || [];
+  const hasSuccessfulScan = resultsList.some((r) => r.status === 'success');
 
   let totalCritical = 0;
   let totalSerious = 0;
@@ -72,13 +73,13 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   const allViolations = [];
 
   resultsList.forEach((res) => {
-    if (res.summary) {
+    if (res.status === 'success' && res.summary) {
       totalCritical += res.summary.critical || 0;
       totalSerious += res.summary.serious || 0;
       totalModerate += res.summary.moderate || 0;
       totalMinor += res.summary.minor || 0;
     }
-    if (Array.isArray(res.violations)) {
+    if (res.status === 'success' && Array.isArray(res.violations)) {
       res.violations.forEach((v) => {
         allViolations.push({
           ...v,
@@ -107,6 +108,7 @@ export function AutomatedResultsStep({ onNavigateNext }) {
   const targetUrls = Array.from(new Set(resultsList.map((r) => r.target || r.url).filter(Boolean)));
 
   const handleProceedToHybrid = () => {
+    if (!hasSuccessfulScan) return;
     setHybridUnlocked(true);
     if (onNavigateNext) {
       onNavigateNext();
@@ -122,97 +124,143 @@ export function AutomatedResultsStep({ onNavigateNext }) {
         Review accessibility violations detected across audited targets categorized by severity and WCAG standards.
       </p>
 
-      <div className="automated-summary-grid">
-        <div className="card automated-summary-card">
-          <div className="automated-summary-val-critical">{totalCritical}</div>
-          <div className="automated-summary-label">Critical</div>
-        </div>
-        <div className="card automated-summary-card">
-          <div className="automated-summary-val-serious">{totalSerious}</div>
-          <div className="automated-summary-label">Serious</div>
-        </div>
-        <div className="card automated-summary-card">
-          <div className="automated-summary-val-moderate">{totalModerate}</div>
-          <div className="automated-summary-label">Moderate</div>
-        </div>
-        <div className="card automated-summary-card">
-          <div className="automated-summary-val-minor">{totalMinor}</div>
-          <div className="automated-summary-label">Minor</div>
-        </div>
-        <div className="card automated-summary-card">
-          <div className="automated-summary-val-total">{totalIssues}</div>
-          <div className="automated-summary-label">Total Issues</div>
-        </div>
-      </div>
-
-      <div className="automated-filters-container">
-        <div>
-          <label htmlFor="severity-filter" className="automated-filter-label">Filter Severity:</label>
-          <select
-            id="severity-filter"
-            value={selectedSeverity}
-            onChange={(e) => setSelectedSeverity(e.target.value)}
-            className="automated-filter-select"
-          >
-            <option value="all">All Severities</option>
-            <option value="critical">Critical</option>
-            <option value="serious">Serious</option>
-            <option value="moderate">Moderate</option>
-            <option value="minor">Minor</option>
-          </select>
-        </div>
-
-        {targetUrls.length > 1 && (
-          <div>
-            <label htmlFor="target-filter" className="automated-filter-label">Filter Target URL:</label>
-            <select
-              id="target-filter"
-              value={selectedTargetUrl}
-              onChange={(e) => setSelectedTargetUrl(e.target.value)}
-              className="automated-filter-select"
-            >
-              <option value="all">All Target URLs</option>
-              {targetUrls.map((url) => (
-                <option key={url} value={url}>{url}</option>
-              ))}
-            </select>
+      {hasSuccessfulScan ? (
+        <>
+          <div className="automated-summary-grid">
+            <div className="card automated-summary-card">
+              <div className="automated-summary-val-critical">{totalCritical}</div>
+              <div className="automated-summary-label">Critical</div>
+            </div>
+            <div className="card automated-summary-card">
+              <div className="automated-summary-val-serious">{totalSerious}</div>
+              <div className="automated-summary-label">Serious</div>
+            </div>
+            <div className="card automated-summary-card">
+              <div className="automated-summary-val-moderate">{totalModerate}</div>
+              <div className="automated-summary-label">Moderate</div>
+            </div>
+            <div className="card automated-summary-card">
+              <div className="automated-summary-val-minor">{totalMinor}</div>
+              <div className="automated-summary-label">Minor</div>
+            </div>
+            <div className="card automated-summary-card">
+              <div className="automated-summary-val-total">{totalIssues}</div>
+              <div className="automated-summary-label">Total Issues</div>
+            </div>
           </div>
-        )}
-      </div>
 
-      {resultsList.some((r) => r.status === 'error') && (
+          <div className="automated-filters-container">
+            <div>
+              <label htmlFor="severity-filter" className="automated-filter-label">Filter Severity:</label>
+              <select
+                id="severity-filter"
+                value={selectedSeverity}
+                onChange={(e) => setSelectedSeverity(e.target.value)}
+                className="automated-filter-select"
+              >
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="serious">Serious</option>
+                <option value="moderate">Moderate</option>
+                <option value="minor">Minor</option>
+              </select>
+            </div>
+
+            {targetUrls.length > 1 && (
+              <div>
+                <label htmlFor="target-filter" className="automated-filter-label">Filter Target URL:</label>
+                <select
+                  id="target-filter"
+                  value={selectedTargetUrl}
+                  onChange={(e) => setSelectedTargetUrl(e.target.value)}
+                  className="automated-filter-select"
+                >
+                  <option value="all">All Target URLs</option>
+                  {targetUrls.map((url) => (
+                    <option key={url} value={url}>{url}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="card automated-error-notice" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
+          <h4 className="automated-error-notice-title" style={{ fontSize: '1.1rem', marginBottom: '0.75rem' }}>Unable to Reach Target URL(s)</h4>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-body-sm)', margin: '0 0 1rem 0' }}>
+            The entered target URL(s) could not be resolved or reached. Please verify that the domain exists, is spelled correctly, and is publicly accessible or running locally.
+          </p>
+          <ul className="automated-error-notice-list">
+            {resultsList.filter((r) => r.status === 'error').map((errRes, i) => {
+              let cleanError = errRes.error || 'Failed to navigate to target URL.';
+              if (cleanError.includes('ERR_NAME_NOT_RESOLVED') || cleanError.includes('net::ERR_')) {
+                cleanError = 'The website or domain name does not exist or could not be resolved.';
+              } else {
+                cleanError = cleanError.replace(/\(page\.goto:[^)]+\)/g, '').trim();
+              }
+              return (
+                <li key={i} className="automated-error-notice-item" style={{ marginBottom: '0.5rem' }}>
+                  <strong>{errRes.target}:</strong> {cleanError}
+                </li>
+              );
+            })}
+          </ul>
+          <div style={{ marginTop: '1.5rem' }}>
+            <button
+              onClick={() => setActiveStep(0)}
+              className="btn-primary"
+            >
+              Back to Target Setup
+            </button>
+          </div>
+        </div>
+      )}
+
+      {resultsList.some((r) => r.status === 'error') && hasSuccessfulScan && (
         <div className="card automated-error-notice">
           <h4 className="automated-error-notice-title">Target Execution Notice</h4>
           <ul className="automated-error-notice-list">
-            {resultsList.filter((r) => r.status === 'error').map((errRes, i) => (
-              <li key={i} className="automated-error-notice-item">
-                <strong>{errRes.target}:</strong> {errRes.error}
-              </li>
-            ))}
+            {resultsList.filter((r) => r.status === 'error').map((errRes, i) => {
+              let cleanError = errRes.error || 'Failed to navigate to target URL.';
+              if (cleanError.includes('ERR_NAME_NOT_RESOLVED') || cleanError.includes('net::ERR_')) {
+                cleanError = 'The website or domain name does not exist or could not be resolved.';
+              } else {
+                cleanError = cleanError.replace(/\(page\.goto:[^)]+\)/g, '').trim();
+              }
+              return (
+                <li key={i} className="automated-error-notice-item">
+                  <strong>{errRes.target}:</strong> {cleanError}
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
 
-      <div>
-        {filteredViolations.length === 0 ? (
-          <div className="card automated-empty-filter-card">
-            <p className="automated-empty-filter-text">No accessibility violations match your filters.</p>
-          </div>
-        ) : (
-          filteredViolations.map((v, index) => (
-            <ViolationCard key={`${v.id}-${index}`} violation={v} />
-          ))
-        )}
-      </div>
+      {hasSuccessfulScan && (
+        <div>
+          {filteredViolations.length === 0 ? (
+            <div className="card automated-empty-filter-card">
+              <p className="automated-empty-filter-text">No accessibility violations match your filters.</p>
+            </div>
+          ) : (
+            filteredViolations.map((v, index) => (
+              <ViolationCard key={`${v.id}-${index}`} violation={v} />
+            ))
+          )}
+        </div>
+      )}
 
-      <div className="automated-footer-container">
-        <button
-          onClick={handleProceedToHybrid}
-          className="btn-primary"
-        >
-          Proceed to Hybrid Analysis &rarr;
-        </button>
-      </div>
+      {hasSuccessfulScan && (
+        <div className="automated-footer-container">
+          <button
+            onClick={handleProceedToHybrid}
+            className="btn-primary"
+          >
+            Proceed to Hybrid Analysis &rarr;
+          </button>
+        </div>
+      )}
     </div>
   );
 }
