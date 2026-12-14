@@ -85,7 +85,7 @@ export function TargetSetupStep({ onNavigateNext }) {
           onClick={handleRunScan}
           className="btn-primary"
         >
-          {scanStatus === 'loading' ? 'Running Scan...' : 'Start Automated Scan &rarr;'}
+          {scanStatus === 'loading' ? 'Running Scan...' : 'Start Automated Scan'}
         </button>
       </div>
     </div>
