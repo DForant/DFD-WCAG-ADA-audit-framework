@@ -45,7 +45,7 @@ export function AuditProvider({ children }) {
   }, [state]);
 
   const setActiveStep = (step) => {
-    if (step === 1 && (!state.automatedCompleted || !state.targets || state.targets.length === 0)) return;
+    if (step === 1 && (!state.automatedCompleted && state.scanStatus !== 'loading' && !state.targets?.length)) return;
     if (step === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
     if (step === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
     if (step === 4 && (!state.automatedCompleted || !state.hybridComplete)) return;
@@ -128,6 +128,7 @@ export function AuditProvider({ children }) {
 
     setState((prev) => ({
       ...prev,
+      activeStep: 1,
       scanStatus: 'loading',
       scanError: null,
       automatedCompleted: false,
@@ -163,7 +164,8 @@ export function AuditProvider({ children }) {
         scanError: err.message,
         scanStatus: 'error',
         automatedCompleted: false,
-        hybridUnlocked: false
+        hybridUnlocked: false,
+        activeStep: 1
       }));
     }
   };
