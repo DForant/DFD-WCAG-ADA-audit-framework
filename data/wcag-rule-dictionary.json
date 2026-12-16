@@ -307,6 +307,17 @@
     "remediationSummary": "Include all mandatory ARIA attributes required by the component role.",
     "compliantCodeExample": "<div role=\"checkbox\" aria-checked=\"false\" tabindex=\"0\">Option</div>"
   },
+  "aria-roles": {
+    "wcagId": "4.1.2",
+    "wcagLevel": "A",
+    "category": "ARIA & Widgets",
+    "title": "Valid ARIA Roles",
+    "plainDescription": "This element uses a made-up or misspelled ARIA role value. Screen readers only understand official ARIA roles, so an invalid value prevents assistive technology from announcing the element's purpose.",
+    "severity": "critical",
+    "processType": "automated",
+    "remediationSummary": "Find the element with the invalid role attribute. Either replace it with a valid ARIA role (for example, role=\"status\" for status updates, role=\"alert\" for urgent error messages, or role=\"button\" for clickable controls), or delete the role attribute entirely and use a native HTML element like <button>, <nav>, or <main>.",
+    "compliantCodeExample": "<!-- Before (Invalid) -->\n<div role=\"invalid-live-role\">Message sent!</div>\n\n<!-- After (Valid ARIA live role) -->\n<div role=\"status\" aria-live=\"polite\">Message sent!</div>"
+  },  
   "button-name": {
     "wcagId": "4.1.2",
     "wcagLevel": "A",
