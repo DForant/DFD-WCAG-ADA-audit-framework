@@ -48,12 +48,14 @@ export function AuditProvider({ children }) {
   }, [state]);
 
   const setActiveStep = (step) => {
-    if (step === 1 && (!state.automatedCompleted && state.scanStatus !== 'loading' && !state.targets?.length)) return;
-    if (step === 2 && (!state.automatedCompleted || !state.hybridUnlocked)) return;
-    if (step === 3 && (!state.automatedCompleted || !state.hybridComplete)) return;
-    if (step === 4 && (!state.automatedCompleted || !state.manualComplete)) return;
-    
-    setState((prev) => ({ ...prev, activeStep: step }));
+    setState((prev) => {
+      if (step === 1 && !prev.automatedCompleted && prev.scanStatus !== 'loading' && !prev.targets?.length) return prev;
+      if (step === 2 && (!prev.automatedCompleted || !prev.hybridUnlocked)) return prev;
+      if (step === 3 && (!prev.automatedCompleted || !prev.hybridComplete)) return prev;
+      if (step === 4 && (!prev.automatedCompleted || !prev.manualComplete)) return prev;
+
+      return { ...prev, activeStep: step };
+    });
   };
 
   const addTarget = (newTarget) => {
