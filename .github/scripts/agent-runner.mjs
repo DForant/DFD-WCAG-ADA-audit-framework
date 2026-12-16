@@ -28,6 +28,19 @@ const MAX_DELAY_MS = 60000;
 const CLIENT_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.json']);
 const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git']);
 
+function loadProjectInstructions() {
+  const instructionsPath = path.resolve(process.cwd(), '.github', 'copilot-instructions.md');
+  if (!fs.existsSync(instructionsPath)) {
+    console.warn('No .github/copilot-instructions.md found; proceeding with base system instructions.');
+    return '';
+  }
+
+  console.log('Loaded project instructions from .github/copilot-instructions.md');
+  return fs.readFileSync(instructionsPath, 'utf8').trim();
+}
+
+const projectInstructions = loadProjectInstructions();
+
 function getModelChain(primaryModel) {
   if (process.env.GEMINI_MODELS) {
     return process.env.GEMINI_MODELS.split(',').map((m) => m.trim()).filter(Boolean);
@@ -60,6 +73,7 @@ function getCodebaseContext() {
     'scanner.js',
     'normalize.js',
     'reporter.js',
+    'utils/remediation.js',
     'targets.json',
     'data/wcag-rule-dictionary.json',
     'client/package.json',
@@ -262,12 +276,7 @@ async function generateWithRetry(ai, params, maxRetries = 5, maxCycleRetries = 2
 }
 
 async function askAgent(prompt) {
-  const response = await generateWithRetry(ai, {
-    model: 'gemini-3.5-flash-lite',
-    contents: prompt,
-
-    config: {
-      systemInstruction: `
+  const baseSystemInstruction = `
   You are an autonomous senior software engineer.
   You implement features, fix issues, and write tests for a WCAG/ADA audit tool (Node.js backend + React/Vite client in client/).
   You adhere strictly to ES Modules (import/export).
@@ -296,7 +305,18 @@ async function askAgent(prompt) {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     const filePath = path.resolve(__dirname, '../data/file.json');
   OR use: path.resolve(process.cwd(), 'data/file.json')
-  `,
+  `.trim();
+
+  const systemInstruction = projectInstructions
+    ? `${baseSystemInstruction}\n\n---\n\nREPOSITORY INSTRUCTIONS (STRICTLY FOLLOW):\n${projectInstructions}`
+    : baseSystemInstruction;
+
+  const response = await generateWithRetry(ai, {
+    model: 'gemini-3.5-flash-lite',
+    contents: prompt,
+
+    config: {
+      systemInstruction,
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.ARRAY,
