@@ -1,0 +1,193 @@
+.violation-card {
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: var(--color-surface, #ffffff);
+}
+
+.violation-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.violation-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.violation-card__severity {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  background: var(--color-badge-bg, #edf2f7);
+  color: var(--color-badge-fg, #1a202c);
+}
+
+.violation-card__wcag {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #4a5568);
+}
+
+.violation-card__rule-id {
+  font-size: 13px;
+  background: var(--color-code-bg, #f7fafc);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.violation-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--color-text-muted, #718096);
+}
+
+.violation-card__target-url {
+  background: var(--color-bg-subtle, #f1f5f9);
+  color: var(--color-text-secondary, #334155);
+  border: 1px solid var(--color-border, #e2e8f0);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.violation-card__description {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  color: var(--color-text-primary, #2d3748);
+}
+
+.violation-card__remediation {
+  margin-bottom: 14px;
+  background: var(--color-bg-subtle, #f8fafc);
+  padding: 12px;
+  border-radius: 6px;
+}
+
+.violation-card__remediation h4 {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  color: var(--color-text-primary, #1a202c);
+}
+
+.violation-card__remediation p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-secondary, #4a5568);
+}
+
+.violation-card__failure-summary {
+  margin: 8px 0 0 0;
+  font-size: 13px;
+  color: var(--color-danger, #c53030);
+}
+
+.violation-card__code-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.violation-card__code-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.violation-card__code-title-before {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-danger, #c53030);
+}
+
+.violation-card__code-title-after {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-success, #2f855a);
+}
+
+.violation-card__selector {
+  font-size: 11px;
+  color: var(--color-text-muted, #718096);
+}
+
+.violation-card__copy-btn {
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border, #cbd5e0);
+  background: var(--color-button-bg, #ffffff);
+  cursor: pointer;
+}
+
+.violation-card__pre-before {
+  margin: 0;
+  padding: 10px;
+  background: var(--color-code-block-bg, #1a202c);
+  color: #feb2b2;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.violation-card__pre-after {
+  margin: 0;
+  padding: 10px;
+  background: var(--color-code-block-bg, #1a202c);
+  color: #68d391;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.violation-card__extra-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primary, #2563eb);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.violation-card__extra-container {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.violation-card__extra-selector {
+  font-size: 12px;
+  color: var(--color-text-muted, #718096);
+  margin-bottom: 2px;
+}
+
+.violation-card__extra-pre {
+  margin: 0;
+  padding: 8px;
+  background: var(--color-code-block-bg, #1a202c);
+  color: #f7fafc;
+  border-radius: 4px;
+  overflow-x: auto;
+  font-size: 12.5px;
+}

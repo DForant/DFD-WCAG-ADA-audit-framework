@@ -1,0 +1,46 @@
+.audit-layout {
+  font-family: var(--font-family-body);
+  background-color: var(--color-surface-page);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-header {
+  background-color: var(--color-surface-card);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.audit-header__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.audit-header__title {
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-heading);
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+.audit-header__badge {
+  font-size: var(--font-size-caption);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text-secondary);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-weight: var(--font-weight-ui-default);
+}
+
+.audit-main {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem;
+}

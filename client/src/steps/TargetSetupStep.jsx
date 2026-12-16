@@ -1,73 +1,74 @@
 import React, { useState } from 'react';
 import { useAudit } from '../context/AuditContext.jsx';
 import { validateTarget } from '../utils/validateTarget.js';
+import './TargetSetupStep.css';
 
-export default function TargetSetupStep() {
+export function TargetSetupStep({ onNavigateNext }) {
   const { targets, addTarget, removeTarget, startScan, scanStatus } = useAudit();
-  const [inputValue, setInputValue] = useState('');
-  const [inlineError, setInlineError] = useState('');
+  const [inputVal, setInputVal] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleAdd = (e) => {
     e.preventDefault();
-    setInlineError('');
-    const res = validateTarget(inputValue, targets);
-    if (!res.valid) {
-      setInlineError(res.error);
+    setErrorMsg('');
+    const validation = validateTarget(inputVal, targets);
+    if (!validation.valid) {
+      setErrorMsg(validation.error);
       return;
     }
-    addTarget(res.normalized);
-    setInputValue('');
+    addTarget(validation.normalized);
+    setInputVal('');
   };
 
-  const handleStartScan = async () => {
-    if (targets.length === 0 || scanStatus === 'loading') return;
+  const handleRunScan = async () => {
+    if (targets.length === 0) return;
     await startScan();
+    if (onNavigateNext) {
+      onNavigateNext();
+    }
   };
 
   return (
-    <div className="step-container">
-      <h2>1. Target Setup</h2>
-      <p>Add URLs or local file paths to audit for WCAG and ADA compliance.</p>
+    <div className="card target-setup-container">
+      <h2 className="target-setup-title">Audit Target Setup</h2>
+      <p className="target-setup-desc">
+        Add URLs or local file paths (e.g., tests/unit/index.html) to scan for WCAG and ADA compliance.
+      </p>
 
       <form onSubmit={handleAdd} className="target-form">
-        <div className="form-group">
-          <label htmlFor="target-input">Target URL or File Path</label>
-          <div className="input-action-row">
-            <input
-              id="target-input"
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="https://example.com or tests/unit/index.html"
-              disabled={scanStatus === 'loading'}
-            />
-            <button type="submit" className="btn-secondary" disabled={scanStatus === 'loading'}>
-              Add Target
-            </button>
-          </div>
-          {inlineError && (
-            <div role="alert" className="error-message">
-              {inlineError}
-            </div>
-          )}
+        <label htmlFor="target-input" className="target-label">
+          Target URL or File Path
+        </label>
+        <div className="target-input-row">
+          <input
+            id="target-input"
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="https://example.com or tests/unit/index.html"
+            className="target-input"
+          />
+          <button type="submit" className="btn-primary">
+            Add Target
+          </button>
         </div>
+        {errorMsg && <div className="target-inline-error">{errorMsg}</div>}
       </form>
 
-      <div className="targets-list-section">
-        <h3>Configured Targets ({targets.length})</h3>
+      <div className="target-list-section">
+        <h3 className="target-list-title">Configured Targets ({targets.length})</h3>
         {targets.length === 0 ? (
-          <p className="empty-notice">No targets configured yet. Please add at least one target.</p>
+          <p className="target-empty-text">No targets added yet. Please add at least one target URL or file.</p>
         ) : (
-          <ul className="targets-list">
-            {targets.map((t, idx) => (
-              <li key={idx} className="target-item">
-                <span className="target-url" title={t}>{t}</span>
+          <ul className="target-list">
+            {targets.map((t, index) => (
+              <li key={index} className="target-list-item">
+                <span className="target-item-text">{t}</span>
                 <button
                   type="button"
-                  className="btn-danger-outline"
-                  aria-label={`Remove ${t}`}
-                  onClick={() => removeTarget(idx)}
-                  disabled={scanStatus === 'loading'}
+                  onClick={() => removeTarget(index)}
+                  className="target-remove-btn"
+                  aria-label={`Remove target ${t}`}
                 >
                   Remove
                 </button>
@@ -77,16 +78,18 @@ export default function TargetSetupStep() {
         )}
       </div>
 
-      <div className="step-actions">
+      <div className="target-actions-row">
         <button
           type="button"
-          className="btn-primary"
-          onClick={handleStartScan}
           disabled={targets.length === 0 || scanStatus === 'loading'}
+          onClick={handleRunScan}
+          className="btn-primary"
         >
-          {scanStatus === 'loading' ? 'Running Scan...' : 'Start Audit'}
+          {scanStatus === 'loading' ? 'Running Scan...' : 'Start Automated Scan'}
         </button>
       </div>
     </div>
   );
 }
+
+export default TargetSetupStep;

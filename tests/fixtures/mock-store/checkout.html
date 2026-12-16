@@ -1,0 +1,46 @@
+<html lang="en">
+<head>
+  <title>Checkout</title>
+  <meta http-equiv="refresh" content="300">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Mock Storefront</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="products.html">Products</a>
+      <a href="product-detail.html">Details</a>
+      <a href="checkout.html">Checkout</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Checkout & Payment</h2>
+    <form>
+      <div>
+        <label>Street Address</label>
+        <input type="text" autocomplete="invalid-address-token">
+      </div>
+      <div>
+        <label>Postal Code</label>
+        <input type="text">
+      </div>
+      <div>
+        <input type="radio" name="shipping"> Standard Shipping
+        <input type="radio" name="shipping"> Express Shipping
+      </div>
+      <div class="custom-checkbox" role="checkbox" tabindex="0">
+        Save shipping address for future orders
+      </div>
+      <button type="submit" class="no-outline-btn">Complete Order</button>
+    </form>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Mock Store</p>
+  </footer>
+</body>
+</html>

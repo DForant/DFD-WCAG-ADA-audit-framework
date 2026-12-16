@@ -15,6 +15,57 @@ if (!apiKey) {
 
 const ai = new GoogleGenAI({ apiKey });
 
+const DEFAULT_MODEL_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-4-hydrogen',
+  'gemini-3.1-flash-lite'
+];
+
+const TRANSIENT_STATUSES = [429, 500, 502, 503, 504];
+const MAX_DELAY_MS = 60000;
+
+const CLIENT_EXTENSIONS = new Set(['.js', '.jsx', '.ts', '.tsx', '.css', '.json']);
+const IGNORED_DIRS = new Set(['node_modules', 'dist', '.git']);
+
+function loadProjectInstructions() {
+  const instructionsPath = path.resolve(process.cwd(), '.github', 'copilot-instructions.md');
+  if (!fs.existsSync(instructionsPath)) {
+    console.warn('No .github/copilot-instructions.md found; proceeding with base system instructions.');
+    return '';
+  }
+
+  console.log('Loaded project instructions from .github/copilot-instructions.md');
+  return fs.readFileSync(instructionsPath, 'utf8').trim();
+}
+
+const projectInstructions = loadProjectInstructions();
+
+function getModelChain(primaryModel) {
+  if (process.env.GEMINI_MODELS) {
+    return process.env.GEMINI_MODELS.split(',').map((m) => m.trim()).filter(Boolean);
+  }
+  return [...new Set([primaryModel, ...DEFAULT_MODEL_CHAIN].filter(Boolean))];
+}
+
+function collectFilesRecursively(dir, allowedExtensions) {
+  const results = [];
+  if (!fs.existsSync(dir)) return results;
+
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (IGNORED_DIRS.has(entry.name)) continue;
+
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectFilesRecursively(fullPath, allowedExtensions));
+    } else if (allowedExtensions.has(path.extname(entry.name))) {
+      results.push(fullPath.split(path.sep).join('/'));
+    }
+  }
+
+  return results.sort();
+}
+
 function getCodebaseContext() {
   const targetFiles = [
     'package.json',
@@ -22,49 +73,107 @@ function getCodebaseContext() {
     'scanner.js',
     'normalize.js',
     'reporter.js',
+    'utils/remediation.js',
     'targets.json',
-    'data/wcag-rule-dictionary.json'
+    'data/wcag-rule-dictionary.json',
+    'client/package.json',
+    'client/vite.config.js'
   ];
 
-  let context = '';
+  const filesToRead = [];
   for (const file of targetFiles) {
     if (fs.existsSync(file)) {
-      context += `\n--- File: ${file} ---\n` + fs.readFileSync(file, 'utf8') + '\n';
+      filesToRead.push(file);
     }
   }
 
   if (fs.existsSync('tests')) {
-    const testFiles = fs.readdirSync('tests').filter(f => f.endsWith('.js') || f.endsWith('.mjs'));
-    for (const file of testFiles) {
-      context += `\n--- File: tests/${file} ---\n` + fs.readFileSync(`tests/${file}`, 'utf8') + '\n';
-    }
+    const testFiles = fs
+      .readdirSync('tests')
+      .filter((f) => f.endsWith('.js') || f.endsWith('.mjs'))
+      .sort()
+      .map((f) => `tests/${f}`);
+    filesToRead.push(...testFiles);
+  }
+
+  filesToRead.push(...collectFilesRecursively('client/src', CLIENT_EXTENSIONS));
+
+  let context = '';
+  for (const file of filesToRead) {
+    context += `\n--- File: ${file} ---\n` + fs.readFileSync(file, 'utf8') + '\n';
   }
 
   return context;
 }
 
-function writeFilesToDisk(fileList) {
+function resolveSafeRepoPath(relativePath) {
+  const repoRoot = process.cwd();
+  const normalized = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+  const resolved = path.resolve(repoRoot, normalized);
+
+  if (!resolved.startsWith(repoRoot + path.sep) || normalized.startsWith('.git/')) {
+    throw new Error(`Refusing unsafe file path outside repo: ${relativePath}`);
+  }
+
+  return { normalized, resolved };
+}
+
+function applyFileChanges(fileList) {
   for (const file of fileList) {
-    const dir = path.dirname(file.filePath);
+    const action = file.action || 'write';
+    const { normalized, resolved } = resolveSafeRepoPath(file.filePath);
+
+    if (action === 'delete') {
+      if (fs.existsSync(resolved)) {
+        fs.unlinkSync(resolved);
+        console.log(`[Disk Delete] Removed: ${normalized}`);
+      } else {
+        console.warn(`[Disk Delete] Skipped (not found): ${normalized}`);
+      }
+      continue;
+    }
+
+    if (typeof file.content !== 'string') {
+      console.warn(`[Disk Write] Skipped (missing content): ${normalized}`);
+      continue;
+    }
+
+    const dir = path.dirname(resolved);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(file.filePath, file.content, 'utf8');
-    console.log(`[Disk Write] Updated: ${file.filePath}`);
+    fs.writeFileSync(resolved, file.content, 'utf8');
+    console.log(`[Disk Write] Updated: ${normalized}`);
   }
 }
 
 function runVerificationSuite() {
   try {
-
     const pkgChanged = execSync('git status --porcelain package.json').toString().trim();
     if (pkgChanged) {
       console.log('package.json updated — running npm install...');
       execSync('npm install', { stdio: 'inherit' });
     }
 
-    const output = execSync('npm test', { encoding: 'utf8', stdio: 'pipe' });
-    return { success: true, logs: output };
+    let logs = execSync('npm test', { encoding: 'utf8', stdio: 'pipe' });
+
+    if (fs.existsSync('client/package.json')) {
+      const clientPkgChanged = execSync('git status --porcelain client/package.json').toString().trim();
+      if (clientPkgChanged || !fs.existsSync('client/node_modules')) {
+        console.log('Installing client dependencies...');
+        execSync('npm install', { cwd: 'client', stdio: 'inherit' });
+      }
+
+      console.log('Running client Vite build check...');
+      const buildOutput = execSync('npm run build', {
+        cwd: 'client',
+        encoding: 'utf8',
+        stdio: 'pipe'
+      });
+      logs += '\n--- Client Build ---\n' + buildOutput;
+    }
+
+    return { success: true, logs };
   } catch (error) {
     return {
       success: false,
@@ -73,42 +182,114 @@ function runVerificationSuite() {
   }
 }
 
-async function generateWithRetry(ai, params, maxRetries = 4) {
-  const modelsToTry = [params.model, 'gemini-3.1-flash-lite'];
+function extractErrorStatus(err) {
+  const raw =
+    err?.status ??
+    err?.statusCode ??
+    err?.code ??
+    err?.cause?.status ??
+    err?.cause?.statusCode ??
+    err?.response?.status ??
+    null;
 
-  for (const model of modelsToTry) {
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
-      try {
-        return await ai.models.generateContent({ ...params, model });
-      } catch (err) {
-        const isTransient = [429, 500, 503].includes(err?.status);
-        if (!isTransient) throw err;
+  if (typeof raw === 'number') return raw;
+  if (typeof raw === 'string' && /^\d{3}$/.test(raw.trim())) return Number(raw.trim());
 
-        if (attempt === maxRetries) {
-          console.warn(`${model} exhausted retries (${err.status}). Trying next fallback...`);
-          break;
-        }
+  const msg = String(err?.message || '');
+  const match = msg.match(/\b(429|500|502|503|504)\b/);
+  return match ? Number(match[1]) : null;
+}
 
-        const delayMs = 5000 * Math.pow(2, attempt - 1);
-        console.warn(`${model} returned ${err.status}. Retrying in ${delayMs / 1000}s...`);
-        await new Promise((r) => setTimeout(r, delayMs));
-      }
-    }
+function isTransientApiError(err) {
+  const status = extractErrorStatus(err);
+  if (status !== null && TRANSIENT_STATUSES.includes(status)) {
+    return true;
   }
 
-  throw new Error('All models failed due to transient API errors.');
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    msg.includes('unavailable') ||
+    msg.includes('high demand') ||
+    msg.includes('overloaded') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout') ||
+    msg.includes('fetch failed')
+  );
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function generateWithRetry(ai, params, maxRetries = 5, maxCycleRetries = 2) {
+  const modelsToTry = getModelChain(params.model);
+
+  for (let cycle = 0; cycle <= maxCycleRetries; cycle++) {
+    let hitNonTransientError = false;
+
+    for (const model of modelsToTry) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          return await ai.models.generateContent({ ...params, model });
+        } catch (err) {
+          const status = extractErrorStatus(err);
+
+          if (status === 404) {
+            console.warn(`${model} returned 404 (not found). Skipping to next fallback...`);
+            break;
+          }
+
+          if (!isTransientApiError(err)) {
+            hitNonTransientError = true;
+            throw err;
+          }
+
+          if (attempt === maxRetries) {
+            console.warn(`${model} exhausted retries (${status ?? 'transient'}). Trying next fallback...`);
+            break;
+          }
+
+          const baseDelay = Math.min(5000 * Math.pow(2, attempt - 1), MAX_DELAY_MS);
+          const jitter = Math.floor(Math.random() * 2000);
+          const delayMs = baseDelay + jitter;
+
+          console.warn(
+            `${model} returned ${status ?? 'transient error'} (attempt ${attempt}/${maxRetries}). Retrying in ${(delayMs / 1000).toFixed(1)}s...`
+          );
+          await sleep(delayMs);
+        }
+      }
+    }
+
+    if (!hitNonTransientError && cycle < maxCycleRetries) {
+      const coolDownMs = (cycle + 1) * 30000 + Math.floor(Math.random() * 5000);
+      console.warn(
+        `All models hit transient errors on cycle ${cycle + 1}/${maxCycleRetries + 1}. Cooling down for ${(coolDownMs / 1000).toFixed(1)}s before retrying...`
+      );
+      await sleep(coolDownMs);
+      continue;
+    }
+
+    throw new Error(`All models failed due to transient API errors: ${modelsToTry.join(', ')}`);
+  }
 }
 
 async function askAgent(prompt) {
-  const response = await generateWithRetry(ai, {
-    model: 'gemini-3.5-flash-lite',
-    contents: prompt,
-
-    config: {
-      systemInstruction: `
+  const baseSystemInstruction = `
   You are an autonomous senior software engineer.
-  You implement features, fix issues, and write tests for a WCAG/ADA audit tool.
-  You adhere strictly to Node.js ES Modules (import/export).
+  You implement features, fix issues, and write tests for a WCAG/ADA audit tool (Node.js backend + React/Vite client in client/).
+  You adhere strictly to ES Modules (import/export).
+
+  IMPORT & FILE EXISTENCE RULE:
+  Only import local modules/components that exist in the provided Context Codebase or that you explicitly create in this response.
+  Never invent or guess non-existent step or component imports (such as DashboardStep or RemediationReportStep).
+
+  FILE OPERATIONS RULE:
+  Return ONLY a valid JSON array of file operations.
+  - To create or update a file: { "action": "write", "filePath": "relative/path", "content": "full file source" }
+  - To delete an obsolete or duplicate file: { "action": "delete", "filePath": "relative/path" }
+  - To move/rename a file: emit BOTH a "write" entry for the new path and a "delete" entry for the old path.
 
   CRITICAL JAVASCRIPT SYNTAX RULE:
   Never nest unescaped backticks inside a template literal.
@@ -124,20 +305,37 @@ async function askAgent(prompt) {
     const __dirname = path.dirname(fileURLToPath(import.meta.url));
     const filePath = path.resolve(__dirname, '../data/file.json');
   OR use: path.resolve(process.cwd(), 'data/file.json')
+  `.trim();
 
-  Return ONLY a valid JSON array of objects representing modified or created files.
-  `,
+  const systemInstruction = projectInstructions
+    ? `${baseSystemInstruction}\n\n---\n\nREPOSITORY INSTRUCTIONS (STRICTLY FOLLOW):\n${projectInstructions}`
+    : baseSystemInstruction;
+
+  const response = await generateWithRetry(ai, {
+    model: 'gemini-3.5-flash-lite',
+    contents: prompt,
+
+    config: {
+      systemInstruction,
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.ARRAY,
-        description: 'List of files modified or created',
+        description: 'List of file operations (write or delete)',
         items: {
           type: Type.OBJECT,
           properties: {
-            filePath: { type: Type.STRING, description: 'Relative file path' },
-            content: { type: Type.STRING, description: 'Full updated source code' }
+            action: {
+              type: Type.STRING,
+              enum: ['write', 'delete'],
+              description: 'Use "write" to create/update a file, or "delete" to remove a file'
+            },
+            filePath: { type: Type.STRING, description: 'Relative file path from repo root' },
+            content: {
+              type: Type.STRING,
+              description: 'Full updated source code (required when action is "write")'
+            }
           },
-          required: ['filePath', 'content']
+          required: ['action', 'filePath']
         }
       }
     }
@@ -161,7 +359,7 @@ Description:
 ${issueBody}
 -----------------
 
-Implement the necessary code and test updates to resolve the issue. Ensure syntax and logic will pass 'npm test'.
+Implement the necessary code, file moves/deletions, and test updates to resolve the issue. Only import existing files from the provided Context Codebase or files you create in your output. Ensure syntax, logic, 'npm test', and 'client' Vite build all pass.
 `;
 
   const MAX_ATTEMPTS = 5;
@@ -177,27 +375,26 @@ Implement the necessary code and test updates to resolve the issue. Ensure synta
       break;
     }
 
-    writeFilesToDisk(files);
+    applyFileChanges(files);
 
-    console.log('Running test verification suite...');
+    console.log('Running verification suite (tests + client build)...');
     const verification = runVerificationSuite();
 
     if (verification.success) {
-      console.log('✅ Verification passed. All tests and syntax checks are green.');
+      console.log('✅ Verification passed. All tests and client build checks are green.');
       passed = true;
     } else {
       console.warn(`❌ Verification failed on attempt ${attempt}.`);
       console.warn(`Error Output:\n${verification.logs}`);
 
       if (attempt === MAX_ATTEMPTS) {
-        console.error('Reached maximum retry limit without passing tests.');
+        console.error('Reached maximum retry limit without passing verification.');
         process.exit(1);
       }
 
-      // === UPDATED RETRY PROMPT START ===
       codebase = getCodebaseContext();
       prompt = `
-Your previous code modifications failed 'npm test'.
+Your previous modifications failed verification ('npm test' and/or 'client' Vite build).
 
 Failure Log:
 ${verification.logs}
@@ -205,7 +402,7 @@ ${verification.logs}
 Current Codebase:
 ${codebase}
 
-Fix the exact syntax, runtime, or logic errors identified in the log so that 'npm test' exits with code 0.
+Fix the exact syntax, import path, runtime, or logic errors identified in the log so verification exits with code 0. Only import files that exist in Current Codebase or files you write in this response.
 
 CRITICAL SYNTAX GUARD:
 If the error mentions "SyntaxError: Unexpected identifier '$'" or invalid tokens in reporter.js:
@@ -218,9 +415,8 @@ markdown += '| \`' + v.id + '\` |';
 OR:
 markdown += \`| \\\`\${v.id}\\\` |\`;
 
-Return ONLY the corrected JSON file list.
+Return ONLY the corrected JSON file operations array.
 `;
-      // === UPDATED RETRY PROMPT END ===
 
       attempt++;
     }
