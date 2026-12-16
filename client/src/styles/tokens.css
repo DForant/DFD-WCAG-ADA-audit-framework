@@ -104,9 +104,24 @@
   --letter-spacing-overline: 0.04em;
 }
 
-[data-theme="dark"],
+/* Manual Dark Theme Override */
+[data-theme="dark"] {
+  --color-brand-primary: var(--dfd-primitive-gold-3);
+  --color-brand-primary-hover: var(--dfd-primitive-gold-2);
+  --color-brand-accent: var(--dfd-primitive-steel-2);
+  --color-brand-bg-page: var(--dfd-primitive-graphite-5);
+  --color-brand-bg-surface: var(--dfd-primitive-graphite-4);
+  --color-brand-bg-subtle: var(--dfd-primitive-graphite-3);
+  --color-brand-text-primary: var(--dfd-primitive-cream-1);
+  --color-brand-text-secondary: var(--dfd-primitive-graphite-1);
+  --color-brand-text-inverse: var(--dfd-primitive-obsidian-5);
+  --color-brand-border-subtle: var(--dfd-primitive-graphite-3);
+  --color-brand-border-focus: var(--dfd-primitive-steel-2);
+}
+
+/* System Dark Mode (respects explicit light mode override) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --color-brand-primary: var(--dfd-primitive-gold-3);
     --color-brand-primary-hover: var(--dfd-primitive-gold-2);
     --color-brand-accent: var(--dfd-primitive-steel-2);
