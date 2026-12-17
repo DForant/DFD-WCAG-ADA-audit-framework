@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatFailureSummary } from '../utils/formatFailureSummary.js';
 import './ViolationCard.css';
 
 function formatHtml(snippet) {
@@ -38,6 +39,8 @@ export function ViolationCard({ violation }) {
     nodes.find((n) => n.fixedSnippet)?.fixedSnippet ||
     '<!-- No compliant example provided -->'
   );
+
+  const formattedFailure = formatFailureSummary(primaryNode?.failureSummary);
 
   const handleCopy = async () => {
     try {
@@ -87,9 +90,9 @@ export function ViolationCard({ violation }) {
       <div className="violation-card__remediation">
         <h4>How to Fix</h4>
         <p>{remediation}</p>
-        {primaryNode?.failureSummary && (
+        {formattedFailure && (
           <p className="violation-card__failure-summary">
-            <strong>Detected Issue:</strong> {primaryNode.failureSummary.replace(/^Fix all of the following:\s*/i, '')}
+            <strong>What was found:</strong> {formattedFailure}
           </p>
         )}
       </div>
